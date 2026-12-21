@@ -11,3 +11,5 @@
 2. controls.py 两种尺寸通过，基座与帽及触区放大 10%，4 秒冲刺 10 秒恢复 3 秒锁定。game.js 补全全局中断与重新接管，deck.css 隔离 HUD。旧线上 33 文件与 main 一致。实体 iPhone 待测。
 3. artillery.js 实装锁线、穿越、撤出。pass.py 第一舰 375 射程，对岸 495，实际护盾 65→17，反击扣敌舰63。完整矩阵待测。
 4. 双星域、五舰、八首领与星图 / 日志已集成。drydock.js / rules.js / craft.js / game.js 等。hardpoints.py 155520 挂点，routes.py 240 种直飞样本，idle.py 覆盖 1/3/10/20min；原地零入账，绕圈可能持续积货。经济和公测验收继续。
+
+5. 发布状态覆盖开头的阶段记录。main 的 fe3e9bd15e7c46bedf9d6d0d2cd935b89a0737f8 只新增 play-v70 与 public-beta。正常版从旧进度只读迁移，测试版与公测版分开存储。review-v70/build.py 从 orbital-lab-v70 及 beta 模板可重复构建后者，输出到 review-v70/out/public-beta。对外版本不加载任何广告提供商。最终运行包与开发目录、生成结果分别逐文件比对。详见 review-v70/README.md。未自动合并。下轮先核对 Issue 评论与两个发布目录的版本，再复查实体 iPhone 浮窗、Android WebView 以及高压掉帧，勿覆盖旧版。

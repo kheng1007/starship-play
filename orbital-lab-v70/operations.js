@@ -345,7 +345,8 @@ function showRecords() {
       return (
         '<section class="' +
         (done ? "secured" : "") +
-        '"><img src="art/' + (profile.sector?"ice"+(i+2):"boss"+i)+
+        '"><img src="art/' +
+        (profile.sector ? "ice" + (i + 2) : "boss" + i) +
         '.webp" alt=""><b>' +
         name +
         "</b><small>" +
@@ -357,8 +358,10 @@ function showRecords() {
   $("hangarCount").textContent =
     "FLEET   " +
     names.filter((k) => profile.owned[k]).length +
-     " / 5    ·    " +
-    (profile[profile.sector?"iceConquered":"conquered"]?"SECTOR CONQUERED":zone().hunter+" AT 03:00");
+    " / 5    ·    " +
+    (profile[profile.sector ? "iceConquered" : "conquered"]
+      ? "SECTOR CONQUERED"
+      : zone().hunter + " AT 03:00");
   const btn = $("nextGoal");
   btn.disabled = !next;
   if (next) {
@@ -370,9 +373,9 @@ function showRecords() {
       (p.hull < next.hull
         ? "HULL " + p.hull + "/" + next.hull
         : p.gun < next.gun
-          ? (next.primary?"LASER ":"GUN ") + p.gun + "/" + next.gun
+          ? (next.primary ? "LASER " : "GUN ") + p.gun + "/" + next.gun
           : !p.cleared
-            ? zone(next.sector||0).mini[next.boss - 1].name + " + EXTRACT"
+            ? zone(next.sector || 0).mini[next.boss - 1].name + " + EXTRACT"
             : p.ready
               ? "PURCHASE"
               : "VIEW COST") +

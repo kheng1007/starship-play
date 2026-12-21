@@ -157,7 +157,7 @@ function scaleBuffer() {
 }
 function resize() {
   stopInput();
-  if (innerHeight > innerWidth && $("sound").open) $("sound").close();
+  if (innerHeight > innerWidth && $("sound").open && !$("feedback")?.open) $("sound").close();
   W = innerWidth;
   H = innerHeight;
   scaleBuffer();
@@ -531,7 +531,7 @@ function update(dt) {
     if (b.enemy) {
       if (len(b.x - px, b.y - py) < st.w * 0.34) {
         impactAngle = Math.atan2(b.y - py, b.x - px);
-        shieldDelay = Math.max(shieldDelay,b.disrupt?8:4);
+        lastImpact=t;shieldDelay = Math.max(shieldDelay,b.disrupt?8:4);
         let blocked = Math.min(shield, b.d);
         shield -= blocked;
         playSfx(blocked > 0 ? "shield" : "hit");
@@ -651,7 +651,7 @@ function flame(x, y, a, size, active) {
   for (let i = 0; i < 3; i++) {
     const h = l * [1, 0.73, 0.35][i],
       r = w * [1.65, 0.94, 0.67][i];
-    const tint = thrust > 0.4 ? "#3effea" : "#46afff";
+    const tint = thrust > 0.4 ? "#3effea" : kind==="lance"?"#b579ff":kind==="siege"?"#ffad56":"#46afff";
     c.fillStyle = skin(
       c,
       0,
@@ -854,7 +854,7 @@ function draw() {
     )
       continue;
     if (f.kind === "spark") {
-      if (quality === 2 && f.age > 0.34) continue;
+      if ((quality===2||fx.length>90) && f.age > 0.34) continue;
       c.globalAlpha = Math.max(0, 1 - f.age / 0.65);
       c.fillStyle = "#ffd8a0";
       c.strokeStyle = "#ffc37d";
@@ -1594,7 +1594,7 @@ function launchSortie() {
   lock = thrust = fire = 0;
   exhausted = false;
   boost = false;
-  shieldDelay = 0;
+  lastImpact=-10;shieldDelay=0;
   shield = shieldMax[kind];
   hp = ships[kind].hp;
   mountState = [];
@@ -1631,7 +1631,7 @@ function launchSortie() {
   killAura = null;
   pickup = null;
   chargeAt = -10;
-  if (profile.sorties === 1) say("STEER   ·   AUTO-FIRE   ·   HOLD TO BOOST");
+  if (!demoLevel&&profile.sorties === 1) say("STEER   ·   AUTO-FIRE   ·   HOLD TO BOOST");
   return true;
 }
 function finishSortie(reason) {
@@ -1689,11 +1689,11 @@ function finishSortie(reason) {
 const VIEW_Y = 0.78;
 function drawTargetMarker() {
   if (!inSortie) return;
-  let target = null,
+  const reach=envelope().reach;let target = null,
     d = 0;
   for (const e of enemies) {
     let m = len(e.x - px, e.y - py);
-    if (e.hp > 0 && m < ships[kind].range && (!target || m < d)) {
+    if (e.hp > 0 && m < reach && (!target || m < d)) {
       target = e;
       d = m;
     }
@@ -2000,7 +2000,7 @@ function drawShots(hostile, detail = worldCtx) {
     });
     // Cache distant tracer art during overload. The core and collision center
     // keep their exact position, only the decorative tail is angle-quantized.
-    if (hostile && !near && !b.boss && quality) {
+    if (hostile && !near && !b.boss && (quality||bullets.length>44)) {
       const index = Math.round((Math.atan2(b.vy, b.vx) * 32) / TAU);
       const tail = stamp("tracer" + index, (g) => {
         g.rotate((index * TAU) / 32);
@@ -2032,7 +2032,7 @@ function drawShots(hostile, detail = worldCtx) {
     c.restore();
   }
 }
-let impactAngle = 0;
+let lastImpact=-10,impactAngle = 0;
 function drawShield3D(st, c) {
   c.save();
   c.translate(px, py);
@@ -2046,7 +2046,7 @@ function drawShield3D(st, c) {
   }
   if (shield > 0) {
     const r = st.w * 0.55,
-      hit = clamp((shieldDelay - 3.6) * 2.5, 0, 1),
+      hit = clamp(1-(t-lastImpact)*2.5,0,1),
       charge = Math.max(0, 1 - (t - chargeAt) / 0.8);
     c.globalAlpha = 0.14 + 0.62 * hit + 0.32 * charge;
     c.globalCompositeOperation = "lighter";
@@ -2273,6 +2273,7 @@ function playSfx(id) {
     case "charge":
       layer(360, 930, 0.36, 0.045, "sine");
       break;
+    case "lock":layer(490,920,.26,.05,"sine");layer(980,1840,.25,.023,"sine");break;
     case "contact":
       layer(155, 78, 0.52, 0.095, "sawtooth");
       layer(311, 155, 0.38, 0.03);
@@ -2284,12 +2285,14 @@ function playSfx(id) {
       layer(2400, 550, 0.065, 0.05, "triangle", true);
       break;
     case "missile":
+      if(kind==="siege")layer(115,32,.34,.084,"sine");
       layer(70, 290, 0.33, 0.063, "sine");
       layer(3600, 120, 0.42, 0.055, "triangle", true);
       layer(190, 54, 0.2, 0.065, "sawtooth");
       layer(1300, 200, 0.23, 0.042, "triangle", true);
       break;
     case "laser":
+      if(kind==="lance"){layer(1050,370,.135,.035,"triangle");layer(1970,2430,.08,.016,"sine");break}
       layer(480, 1240, 0.1, 0.022, "sine");
       layer(2000, 640, 0.065, 0.012, "sawtooth");
       layer(1250, 470, 0.12, 0.038, "sine");
@@ -2393,7 +2396,7 @@ Promise.all(
     if(profile.sector&&!yardOpen())profile.sector=0;initializeScenery();
     ready = true;
     $("loading").hidden = true;
-    $("testFlag").hidden = !sandboxAds;
+    $("testFlag").hidden = !sandboxAds;if(demoLevel)$("testFlag").textContent="TEST · LV "+demoLevel;
     openHangar();
     saveProfile();
     requestAnimationFrame(loop);

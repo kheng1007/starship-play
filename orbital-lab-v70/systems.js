@@ -98,10 +98,13 @@ function permits(k) {
   const from = u.previous;
   const hull = profile.hull[from],
     gun = Math.max(
-      ...profile.slots[from].filter((s) => s.type === (u.primary||"gun")).map((s) => s.lv),
+      ...profile.slots[from]
+        .filter((s) => s.type === (u.primary || "gun"))
+        .map((s) => s.lv),
     );
   const cleared = profile.clearances.includes(k);
-  const ready =profile.owned[from]&&
+  const ready =
+    profile.owned[from] &&
     hull >= u.hull &&
     gun >= u.gun &&
     cleared &&
@@ -125,7 +128,7 @@ function previewShip(k) {
     );
   }
   $("permitName").textContent = ships[k].name;
-  $("permitPic").src = icon(plating(k, 0));
+  $("permitPic").src = icon(previewHull(k, 0));
   $("requirements").innerHTML =
     '<div class="kicker">FLY ' +
     initial +
@@ -135,10 +138,14 @@ function previewShip(k) {
       "Hull level",
       Math.min(u.hull, hull) + " / " + u.hull,
     ) +
-    entry(gun >= u.gun, u.primary?"One laser":"One main gun", Math.min(u.gun, gun) + " / " + u.gun) +
+    entry(
+      gun >= u.gun,
+      u.primary ? "One laser" : "One main gun",
+      Math.min(u.gun, gun) + " / " + u.gun,
+    ) +
     entry(
       cleared,
-      "Defeat " + zone(u.sector||0).mini[u.boss - 1].name + " & extract",
+      "Defeat " + zone(u.sector || 0).mini[u.boss - 1].name + " & extract",
       cleared ? "DONE" : "OPEN",
     ) +
     entry(
@@ -163,7 +170,7 @@ function evolutionPreview() {
     .map(
       (lv, i) =>
         '<section><img src="' +
-        icon(plating(kind, i)) +
+        icon(previewHull(kind, i)) +
         '"><b>LV ' +
         lv +
         "  /  " +

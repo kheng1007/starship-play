@@ -16,14 +16,93 @@ function rig(box, span, ports, engines, depth = 1) {
   };
 }
 const frames = {
-lance:[
- rig([151,12,210,416],310,[[195,265],[316,265],[256,311]],[[239,402],[274,402]]),
- rig([534,9,410,450],321,[[670,255],[808,255],[739,304]],[[716,387],[762,387]]),
- rig([1015,6,501,463],333,[[1168,200],[1363,200],[1266,332]],[[1243,386],[1291,386]])],
-siege:[
- rig([64,492,338,464],297,[[138,646],[328,646],[183,730],[281,730]],[[188,936],[276,936]]),
- rig([507,478,407,483],310,[[591,624],[831,624],[578,782],[845,782]],[[660,937],[760,937]]),
- rig([986,470,539,522],327,[[1141,621],[1371,621],[1127,788],[1386,788]],[[1145,937],[1211,937],[1303,937],[1367,937]])],
+  lance: [
+    rig(
+      [151, 12, 210, 416],
+      310,
+      [
+        [195, 265],
+        [316, 265],
+        [256, 311],
+      ],
+      [
+        [239, 402],
+        [274, 402],
+      ],
+    ),
+    rig(
+      [534, 9, 410, 450],
+      321,
+      [
+        [670, 255],
+        [808, 255],
+        [739, 304],
+      ],
+      [
+        [716, 387],
+        [762, 387],
+      ],
+    ),
+    rig(
+      [1015, 6, 501, 463],
+      333,
+      [
+        [1168, 200],
+        [1363, 200],
+        [1266, 332],
+      ],
+      [
+        [1243, 386],
+        [1291, 386],
+      ],
+    ),
+  ],
+  siege: [
+    rig(
+      [64, 492, 338, 464],
+      297,
+      [
+        [138, 646],
+        [328, 646],
+        [183, 730],
+        [281, 730],
+      ],
+      [
+        [188, 936],
+        [276, 936],
+      ],
+    ),
+    rig(
+      [507, 478, 407, 483],
+      310,
+      [
+        [591, 624],
+        [831, 624],
+        [578, 782],
+        [845, 782],
+      ],
+      [
+        [660, 937],
+        [760, 937],
+      ],
+    ),
+    rig(
+      [986, 470, 539, 522],
+      327,
+      [
+        [1141, 621],
+        [1371, 621],
+        [1127, 788],
+        [1386, 788],
+      ],
+      [
+        [1145, 937],
+        [1211, 937],
+        [1303, 937],
+        [1367, 937],
+      ],
+    ),
+  ],
   fighter: [
     rig(
       [38, 55, 342, 319],
@@ -214,7 +293,11 @@ function plating(k, tier) {
     h = spec.box[3] * spec.scale * spec.depth;
   g.imageSmoothingQuality = "high";
   g.drawImage(
-    tierIndex[k]>=3?imgs.shipyard:k === "bomber" ? imgs.raptor : imgs.fleet,
+    tierIndex[k] >= 3
+      ? imgs.shipyard
+      : k === "bomber"
+        ? imgs.raptor
+        : imgs.fleet,
     ...spec.box,
     -w / 2,
     -h / 2,
@@ -691,7 +774,10 @@ function drawBeams(c, local = false) {
     c.save();
     c.globalCompositeOperation = local ? "source-atop" : "screen";
     c.globalAlpha = Math.min(1, ray.life * 12);
-    const light = fixtures.laser.light[tier];
+    const light =
+      kind === "lance"
+        ? ["#85cdff", "#b48fff", "#ff8beb"][tier]
+        : fixtures.laser.light[tier];
     c.beginPath();
     c.moveTo(p.x, p.y);
     c.lineTo(ray.target.x, ray.target.y);
@@ -807,4 +893,20 @@ function updateModels() {
   for (let k of names)
     $(k + "Thumb").src = icon(plating(k, Rules.visual(profile.hull[k])));
   showBlueprint(kind);
+}
+function previewHull(k, tier) {
+  const plate = canvasTile(540),
+    g = plate.getContext("2d");
+  g.drawImage(plating(k, tier), 0, 0);
+  g.translate(270, 270);
+  g.scale(1.5, 1.5);
+  frames[k][tier].ports.forEach(([x, y], i) => {
+    g.save();
+    g.translate(x, y);
+    g.rotate(-Math.PI / 2);
+    g.scale(320 / ships[k].w, 320 / ships[k].w);
+    g.drawImage(turret(FIXED[k][i], tier), -24, -24, 48, 48);
+    g.restore();
+  });
+  return plate;
 }

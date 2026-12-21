@@ -1,0 +1,9 @@
+Lv20 VEGA with normal spawns, 8s turnaround. Deterministic route sample + 10k stochastic AEGIS backfills L10/10/6/6 → all L20. Minutes median / P95.
+RAZOR 277 gold/min 3.95 core/min 200.4 / 242.5
+BARRAGE 528 gold/min 10.7 core/min 107.1 / 129.5
+BASTION 824 gold/min 25.85 core/min 70.2 / 84.7
+IRONWING 1285 gold/min 57.36 core/min 46.5 / 56.1
+SHEAR 978 gold/min 15.77 core/min 59.8 / 72.1
+HELIX 1516 gold/min 30.73 core/min 40.1 / 48.2
+TALON 2207 gold/min 52.35 core/min 28.9 / 34.7
+NEMESIS 2973 gold/min 85.95 core/min 22.6 / 27.1

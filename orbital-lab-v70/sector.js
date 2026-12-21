@@ -119,7 +119,9 @@ function depthField(front) {
     if (alpha <= 0.01) continue;
     c.save();
     c.translate(x, y);
-    if(station&&profile.sector){yardScene(size,obj.a)}else if (station) {
+    if (station && profile.sector) {
+      yardScene(size, obj.a);
+    } else if (station) {
       const tilt = clamp(0.51 + (y / H) * 0.25, 0.32, 0.76);
       const turn = obj.a + t * 0.047;
       c.globalAlpha = 0.74;
@@ -260,22 +262,33 @@ function drawLoot() {
   }
 }
 function drawHostile(e) {
-  const id = e.battery?"ice1":profile.sector?"ice"+(e.boss?5:e.mini?e.mini+1:0):e.boss ? "boss3" : e.mini ? "boss" + (e.mini - 1) : "enemy";
+  const id = e.battery
+    ? "ice1"
+    : profile.sector
+      ? "ice" + (e.boss ? 5 : e.mini ? e.mini + 1 : 0)
+      : e.boss
+        ? "boss3"
+        : e.mini
+          ? "boss" + (e.mini - 1)
+          : "enemy";
   const s = e.s,
     im = imgs[id],
     h = (s * im.height) / im.width;
   c.save();
   c.translate(e.x, e.y);
-  c.rotate(profile.sector&&e.mini===2?t*.43:e.a);
-  const thrust = profile.sector&&e.mini===2?[]:e.boss
-    ? [0.066]
-    : e.mini === 1
-      ? [0.065]
-      : e.mini === 2
-        ? [0.1, 0.35]
-        : e.mini === 3
-          ? [0.092]
-          : [0.105];
+  c.rotate(profile.sector && e.mini === 2 ? t * 0.43 : e.a);
+  const thrust =
+    profile.sector && e.mini === 2
+      ? []
+      : e.boss
+        ? [0.066]
+        : e.mini === 1
+          ? [0.065]
+          : e.mini === 2
+            ? [0.1, 0.35]
+            : e.mini === 3
+              ? [0.092]
+              : [0.105];
   for (let d of thrust)
     for (let side of [-1, 1]) {
       c.save();
