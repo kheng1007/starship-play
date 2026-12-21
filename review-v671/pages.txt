@@ -1,0 +1,4 @@
+https://kheng1007.github.io/starship-play/play-v671/ ['fighter', 0.8233000000000004, False, 'running'] []
+33 package files identical
+https://kheng1007.github.io/starship-play/play-v671/?ads=test&demo=10 ['cruiser', 1.0398999999999998, False, 'running'] []
+https://kheng1007.github.io/starship-play/play-v671/?ads=test&demo=20 ['cruiser', 1.0400000000000005, False, 'running'] []

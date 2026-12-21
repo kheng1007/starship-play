@@ -1,0 +1,2 @@
+PASS HUD bounds, banked mixed tiers, refit 932 3
+PASS HUD bounds, banked mixed tiers, refit 667 1

@@ -1,0 +1,5 @@
+{'sortie': 1, 'type': 'pod', 'state': 'collected', 'start': 75.0166666666637, 'paid': 77.43333333333022, 'elapsed': 82.4499999999966, 'cores': 0, 'gold': 153, 'result': 'EXTRACTED'}
+{'sortie': 2, 'type': 'none', 'state': 'skipped', 'start': 0, 'paid': None, 'elapsed': 9.033333333333362, 'cores': 0, 'gold': 20, 'result': 'EXTRACTED'}
+{'sortie': 3, 'type': 'raid', 'state': 'collected', 'start': 81.03333333333002, 'paid': 82.89999999999658, 'elapsed': 87.91666666666296, 'cores': 0, 'gold': 126, 'result': 'EXTRACTED'}
+{'sortie': 4, 'type': 'pod', 'state': 'collected', 'start': 42.016666666665564, 'paid': 44.433333333332094, 'elapsed': 49.449999999998475, 'cores': 0, 'gold': 122, 'result': 'EXTRACTED'}
+{'sortie': 5, 'type': 'raid', 'state': 'collected', 'start': 58.03333333333132, 'paid': 60.29999999999786, 'elapsed': 65.31666666666425, 'cores': 0, 'gold': 96, 'result': 'EXTRACTED'}

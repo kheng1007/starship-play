@@ -1,0 +1,4 @@
+667 1 {'n': 108, 'worst': 0.0001824792725899233, 'canvas': 231}
+667 2 {'n': 108, 'worst': 0.0002744103316002472, 'canvas': 462}
+932 3 {'n': 108, 'worst': 0.00030884789237661337, 'canvas': 528}
+PASS 300 frame burn, 180 frame lock, 600 frame refill, fresh press required
