@@ -1,0 +1,9 @@
+# Issue #8 · V7.0 分阶段交接
+
+分支 evolution/v70，未发布。基线 main 5e79bcfcbf679e17c2a1c259c92595fbdf2ab814。对照 PR #7 fd8881e，运行目录仅多 game.js 的确认重置补丁。保留首页、play-v671 和旧 PR。
+
+1. orbital-lab-v70 从含补丁版复制。game.js、progression.js、index.html 独立版本标识、音量、v70 主档、备份与模拟档。首次按顺序只读导入 v671（含零进度重置）、v67 和更早档。沿用确认重置，先写备份再写主档，失败尝试还原备份。review-v70/baseline.py 对照线上旧包。
+
+本地在仓库根运行 `python -m http.server 4176 --bind 127.0.0.1`，打开 /orbital-lab-v70/。回归用系统 Chromium 与 Python Playwright。线上旧包核验用 `GAME_SERVER=https://kheng1007.github.io/starship-play/ GAME_PATH=play-v671/ python -B review-v70/baseline.py`。
+
+续接时重读 Issue #8 和评论。顺序为操作、第一星域远程反挂机样机、数据驱动双星域、第四和第五舰、八首领、跨图经济与完整验收。遵守 PR #7 的 SHIP_ART_STANDARD.md。未验收前不要发布或合并。
