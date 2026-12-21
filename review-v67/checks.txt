@@ -1,0 +1,12 @@
+http://127.0.0.1:4174/orbital-lab-v67/ ['fighter', 0.9399000000000005, False, 'running'] []
+31 package files identical
+http://127.0.0.1:4174/orbital-lab-v67/?ads=test&demo=10 ['cruiser', 0.9398000000000003, False, 'running'] []
+http://127.0.0.1:4174/orbital-lab-v67/?ads=test&demo=20 ['cruiser', 0.9898000000000003, False, 'running'] []
+PASS V66 save, grandfathered purchase, untouched earlier slot, wallet, misses, source
+PASS pricing, pity persists and caps, resets independently, ship switch, max, insufficient funds, backup and failed-write rollback
+PASS taps, multitouch, radar, rotation, audio unlock, visibility pause, bosses 1/3/8/20, extraction and once-only payout
+PASS simulator isolation, skipped and completed upgrade/revive/settlement, duplicate completions, combat block, one revive and death rounding
+PASS mocked CrazyGames, Y8, GamePix success/error/skip, cooldown, offline normal play
+PASS gates, kill vs extraction, exact cost, repeat presses, pauses, lock, no auto restart, currency and feedback 932 1
+PASS gates, kill vs extraction, exact cost, repeat presses, pauses, lock, no auto restart, currency and feedback 667 2
+{'sockets': 87480, 'damageTests': 87480, 'visual': 1944, 'thresholds': 108, 'maxError': 1.8869962374878924e-06}
