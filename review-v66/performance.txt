@@ -1,0 +1,7 @@
+Chromium 156.0.8078.79 headless, touch, RAF ms. 30 warmup + 240 measured intervals per sample
+932 1 flight {'fps': 59.51, 'mean': 16.8, 'p95': 16.7, 'over25': 2, 'canvas': [932, 430], 'alive': True, 'audio': 'running'}
+932 1 stress {'fps': 55.17, 'mean': 18.12, 'p95': 33.3, 'over25': 19, 'canvas': [932, 430], 'alive': True, 'audio': 'running'}
+667 2 flight {'fps': 59.75, 'mean': 16.74, 'p95': 16.7, 'over25': 1, 'canvas': [1042, 586], 'alive': True, 'audio': 'running'}
+667 2 stress {'fps': 56.25, 'mean': 17.78, 'p95': 33.3, 'over25': 15, 'canvas': [880, 495], 'alive': True, 'audio': 'running'}
+932 3 flight {'fps': 58.54, 'mean': 17.08, 'p95': 16.8, 'over25': 6, 'canvas': [1150, 531], 'alive': True, 'audio': 'running'}
+932 3 stress {'fps': 57.83, 'mean': 17.29, 'p95': 16.8, 'over25': 9, 'canvas': [971, 448], 'alive': True, 'audio': 'running'}
