@@ -1,0 +1,5 @@
+PASS V66 save, grandfathered purchase, untouched earlier slot, wallet, misses, source
+PASS pricing, pity persists and caps, resets independently, ship switch, max, insufficient funds, backup and failed-write rollback
+PASS taps, multitouch, radar, rotation, audio unlock, visibility pause, bosses 1/3/8/20, extraction and once-only payout
+PASS simulator isolation, skipped and completed upgrade/revive/settlement, duplicate completions, combat block, one revive and death rounding
+PASS mocked CrazyGames, Y8, GamePix success/error/skip, cooldown, offline normal play
