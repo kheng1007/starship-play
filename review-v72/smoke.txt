@@ -1,0 +1,10 @@
+http://127.0.0.1:4178/orbital-lab-v72/ ready in 0.62s
+['fighter', 'KEPLER REACH', 0.8399000000000002, False, 'running', 667] []
+54 package files identical
+http://127.0.0.1:4178/orbital-lab-v72/?ads=test&demo=10 ready in 0.53s
+['lance', 'FARADAY YARD', 0.7234, False, 'running', 667] []
+http://127.0.0.1:4178/orbital-lab-v72/?ads=test&demo=20 ready in 0.54s
+['siege', 'FARADAY YARD', 0.7232999999999999, False, 'running', 667] []
+http://127.0.0.1:4178/review-v72/out/public-beta-v72/ ready in 0.58s
+['fighter', 'KEPLER REACH', 0.7399000000000001, False, 'running', 932] []
+55 package files identical
