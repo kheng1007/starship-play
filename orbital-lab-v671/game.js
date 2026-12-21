@@ -895,7 +895,6 @@ function draw() {
   depthField(true);
   drawContact();
   c.restore();
-  drawShots(true);
   drawShots(true, detail);
   c.restore();
   drawFlightEdge();
@@ -1903,16 +1902,16 @@ function flare(x, y, r, color, c = worldCtx) {
   });
   c.drawImage(im, x - r, y - r, r * 2, r * 2);
 }
-function drawShots(hostile, c = worldCtx) {
+function drawShots(hostile, detail = worldCtx) {
   for (let b of bullets) {
     if (
       !!b.enemy !== hostile ||
-      (hostile &&
-        (c !== worldCtx) !== (b.x - px) ** 2 + (b.y - py) ** 2 < 86 ** 2) ||
       Math.abs(b.x - camX) > W / (2 * Z) + 110 ||
       Math.abs(b.y - camY) > H / Z + 60
     )
       continue;
+    const near = hostile && (b.x - px) ** 2 + (b.y - py) ** 2 < 86 ** 2;
+    const c = near ? detail : worldCtx;
     const color = b.boss
       ? "#ff1948"
       : hostile
@@ -1941,6 +1940,17 @@ function drawShots(hostile, c = worldCtx) {
       g.arc(0, 0, hostile ? 3.5 : 2, 0, TAU);
       g.fill();
     });
+    // Cache distant tracer art during overload. The core and collision center
+    // keep their exact position, only the decorative tail is angle-quantized.
+    if (hostile && !near && !b.boss && quality) {
+      const index = Math.round((Math.atan2(b.vy, b.vx) * 32) / TAU);
+      const tail = stamp("tracer" + index, (g) => {
+        g.rotate((index * TAU) / 32);
+        g.drawImage(im, -48, -48);
+      });
+      c.drawImage(tail, b.x - 32, b.y - 32, 64, 64);
+      continue;
+    }
     c.save();
     c.translate(b.x, b.y);
     c.rotate(Math.atan2(b.vy, b.vx));

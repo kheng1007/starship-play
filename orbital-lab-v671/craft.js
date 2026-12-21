@@ -593,7 +593,7 @@ function drawPlate(g, k, w, a, roll, x, y, light) {
 function detailLayer() {
   const canvas = $("flightDeck"),
     ctx = canvas.getContext("2d");
-  const ratio = Math.min(2.5, devicePixelRatio || 1);
+  const ratio = Math.min(quality === 2 ? 2 : 2.5, devicePixelRatio || 1);
   const side = Math.ceil(Z * 264),
     pixels = Math.round(side * ratio);
   if (canvas.width !== pixels) {
@@ -604,7 +604,7 @@ function detailLayer() {
     center = mat.transformPoint({ x: px, y: py });
   const x = Math.round(center.x / dpr - side / 2),
     y = Math.round(center.y / dpr - side / 2);
-  canvas.hidden = false;
+  if (canvas.hidden) canvas.hidden = false;
   canvas.style.transform = "translate(" + x + "px," + y + "px)";
   ctx.resetTransform();
   ctx.clearRect(0, 0, pixels, pixels);
