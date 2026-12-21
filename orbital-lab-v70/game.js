@@ -16,6 +16,7 @@ const assetData = Object.fromEntries(
   ].map((n) => [n, "art/" + n + ".webp"]),
 );
 assetData.space = "art/reach.webp";
+assetData.ice1="art/ice1.webp";
 Object.assign(assetData, {
   fleet: "art/fleet.webp",
   raptor: "art/raptor.webp",
@@ -438,11 +439,13 @@ function update(dt) {
     (extractLeft || bossBusy() || run.elapsed >= run.signal.end)
   )
     skipSignal(run.signal);
+  dispatchBattery();
   updateMounts(dt, null, false);
   for (const e of enemies) {
     if (e.hp <= 0 || (e.raider && standDown(e))) continue;
     let a = Math.atan2(py - e.y, px - e.x),
       d = len(px - e.x, py - e.y);
+    if(e.battery){batteryAI(e,dt,d,a);continue}
     if (e.boss && !e.aggro && run.elapsed < 180 && d > 420) continue;
     if (e.mini) {
       if (d < 460) e.aggro = true;
@@ -521,7 +524,7 @@ function update(dt) {
     if (b.enemy) {
       if (len(b.x - px, b.y - py) < st.w * 0.34) {
         impactAngle = Math.atan2(b.y - py, b.x - px);
-        shieldDelay = 4;
+        shieldDelay = Math.max(shieldDelay,b.disrupt?8:4);
         let blocked = Math.min(shield, b.d);
         shield -= blocked;
         playSfx(blocked > 0 ? "shield" : "hit");
@@ -824,6 +827,7 @@ function draw() {
     );
   }
   drawSignal();
+  drawLanes();
   drawLoot();
   drawWrecks();
   nova();
@@ -1084,6 +1088,7 @@ function saveProfile() {
 function emptyRun() {
   return {
     elapsed: 0,
+    batteryAt: 32,
     coins: 0,
     cores: 0,
     xp: 0,

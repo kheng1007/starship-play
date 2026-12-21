@@ -260,7 +260,7 @@ function drawLoot() {
   }
 }
 function drawHostile(e) {
-  const id = e.boss ? "boss3" : e.mini ? "boss" + (e.mini - 1) : "enemy";
+  const id = e.battery?"ice1":e.boss ? "boss3" : e.mini ? "boss" + (e.mini - 1) : "enemy";
   const s = e.s,
     im = imgs[id],
     h = (s * im.height) / im.width;
