@@ -246,23 +246,19 @@ function upgradeInfo(i, root) {
   root.innerHTML +=
     '<div class="compare">' +
     value(track) +
-    " → " +
+    ' <span class="rise">→ ' +
     value({ ...track, lv: q.target }) +
-    "  /  " +
-    grade(q.target) +
+    '</span><span class="grade">' +
+    grade(q.target) + '</span>' +
     "</div>" +
-    '<div class="bill">' +
+    '<div class="bill"><strong>COST</strong>' +
     price(q.gold, q.cores) +
     "</div>" +
-    '<div class="odds">' +
-    q.normal +
-    "% success · " +
-    track.miss +
-    " misses · +5 pp per miss</div>" +
+    '<div class="odds"><span>SUCCESS</span><i style="--chance:'+q.normal+'%"></i><b>'+q.normal+'%</b></div>' +
     "<small>" +
     (q.normal === 100
       ? "Guaranteed · New forms at L10 and L20"
-      : "Failure spends cost. Level retained.") +
+      : track.miss+" misses · +5 pp per miss. Cost spent, level kept.") +
     "</small>" +
     '<div class="choices"><button class="commit">UPGRADE · L' +
     q.target +

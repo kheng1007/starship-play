@@ -1214,10 +1214,13 @@ function refreshHangar() {
     b.className = "shipChoice" + (k === kind ? " selected" : "");
     const owned = profile.owned[k];
     b.classList.toggle("isLocked", !owned);
+    b.setAttribute("aria-pressed",String(k===kind))
+    b.querySelector(".symbol")?.remove()
+    b.insertAdjacentHTML("beforeend",glyph(owned?(k===kind?"check":"next"):permits(k).ready?"open":"lock"))
     $(k + "State").innerHTML = owned
       ? k === kind
-        ? "ACTIVE"
-        : "OWNED · SELECT"
+        ? "ACTIVE  ·  LV "+profile.hull[k]
+        : "OWNED  ·  LV "+profile.hull[k]
       : (permits(k).ready ? "BUY " : "GOALS › ") + price(spec.gold, spec.cores);
     $(k + "Img").hidden = k !== kind;
   }
@@ -1229,8 +1232,8 @@ function refreshHangar() {
   let [name, code] = ships[kind].name.split(" · ");
   $("heroName").textContent = name;
   $("shipClass").textContent = code + "  /  " + ships[kind].type.split(" /")[0];
-  sectorLabels();$("sectorProgress").textContent =
-    "LOG  " +
+  sectorLabels();$("sectorProgress").innerHTML = glyph("logs") +
+    " LOG  " +
     records().length +
     "/4   ·   FLEET  " +
     names.filter((k) => profile.owned[k]).length +

@@ -9,7 +9,7 @@ function yardOpen() {
   return !!demoLevel || (profile.owned.bomber && profile.victories.includes(3));
 }
 function selectSector(i) {
-  if (!docked() || !sectors[i] || (i === 1 && !yardOpen())) return false;
+  if (!docked() || !accessible(i)) return false;
   const old = profile.sector;
   profile.sector = i;
   if (!saveProfile()) {
@@ -22,57 +22,15 @@ function selectSector(i) {
   $("atlas").close();
   return true;
 }
-function openAtlas() {
-  if (!docked()) return;
-  $("routes").replaceChildren(
-    ...sectors.map((s, i) => {
-      const b = document.createElement("button"),
-        locked = i && !yardOpen();
-      b.disabled = locked;
-      b.className = i === profile.sector ? "here" : "";
-      b.style.backgroundImage =
-        "linear-gradient(105deg,#04131bee 14%,#06162494 84%),url(art/" +
-        (i ? "ice" : "reach") +
-        ".webp)";
-      b.innerHTML =
-        "<small>0" +
-        (i + 1) +
-        " &nbsp; / &nbsp; " +
-        (locked
-          ? "LOCKED"
-          : i === profile.sector
-            ? "CURRENT"
-            : "SET COURSE ›") +
-        "</small><strong>" +
-        s.title +
-        "</strong><p>" +
-        s.ship +
-        " &nbsp; · &nbsp; " +
-        s.rating +
-        "+ PWR</p><p>" +
-        s.risk +
-        "</p><p>Boss loot &nbsp; " +
-        price(s.bossGold[0], s.bounties[0]) +
-        " – " +
-        price(s.bossGold[3], s.bounties[3]) +
-        "</p><b>" +
-        (locked
-          ? (!profile.owned.bomber ? "Own RAPTOR. " : "") +
-            (!profile.victories.includes(3) ? "Defeat BASTION & extract." : "")
-          : s.mini.map((m) => m.name).join(" · ") + " · " + s.hunter) +
-        "</b>";
-      b.onclick = () => selectSector(i);
-      return b;
-    }),
-  );
-  $("atlas").showModal();
-}
 function sectorLabels() {
   $("sectorBtn").innerHTML =
-    '<span class="kicker">SECTOR 0' +
-    (profile.sector + 1) +
-    " &nbsp; / &nbsp; MAPS ›</span>" +
-    zone().title;
+    '<img alt="" src="art/' +
+    waypoints[profile.sector].globe +
+    '.webp"><div><span class="kicker">GALAXY MAP ' +
+    glyph("next") +
+    "</span>" +
+    zone().title +
+    "</div>";
   document
     .querySelectorAll(".sectorName")
     .forEach((n) => (n.textContent = zone().title));
