@@ -7,3 +7,5 @@
 本地在仓库根运行 `python -m http.server 4176 --bind 127.0.0.1`，打开 /orbital-lab-v70/。回归用系统 Chromium 与 Python Playwright。线上旧包核验用 `GAME_SERVER=https://kheng1007.github.io/starship-play/ GAME_PATH=play-v671/ python -B review-v70/baseline.py`。
 
 续接时重读 Issue #8 和评论。顺序为操作、第一星域远程反挂机样机、数据驱动双星域、第四和第五舰、八首领、跨图经济与完整验收。遵守 PR #7 的 SHIP_ART_STANDARD.md。未验收前不要发布或合并。
+
+2. controls.py 两种尺寸通过，基座与帽及触区放大 10%，4 秒冲刺 10 秒恢复 3 秒锁定。game.js 补全全局中断与重新接管，deck.css 隔离 HUD。旧线上 33 文件与 main 一致。实体 iPhone 待测。

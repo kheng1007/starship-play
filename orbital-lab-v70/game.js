@@ -169,25 +169,38 @@ function stopInput() {
   stopBoost();
 }
 addEventListener("resize", resize);
-addEventListener("blur", stopInput);
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    stopInput();
-    if (inSortie && hp > 0) setPaused(true);
-  }
-});
+function suspendFlight(){
+  stopInput();
+  if(inSortie && hp>0) setPaused(true);
+}
+for(const event of ["blur","pagehide","orientationchange"])addEventListener(event,suspendFlight);
+addEventListener("pageshow",stopInput);
+document.addEventListener("visibilitychange",()=>document.hidden?suspendFlight():stopInput());
+document.addEventListener("touchcancel",stopInput,true);
+document.addEventListener("touchend",e=>{if(!e.touches.length && (stick||typeof boostId==="number"))stopInput()},true);
+document.addEventListener("contextmenu",e=>{if(inSortie){e.preventDefault();stopInput()}});
 resize();
-cv.addEventListener("pointerdown", (e) => {
-  if (panel || H > W || paused) return;
-  e.preventDefault();
-  startBoost(e.pointerId);
-  if (boostId === e.pointerId) cv.setPointerCapture(e.pointerId);
+let joy=$("joy");
+function capture(target,e){
+  try{target.setPointerCapture?.(e.pointerId)}catch{} // global listeners remain active
+}
+function releaseControl(e){
+ if(stick?.id===e.pointerId){
+   stick=null;joy.style.setProperty("--x","0px");joy.style.setProperty("--y","0px")
+ }
+ if(boostId===e.pointerId)stopBoost();
+}
+addEventListener("pointerup",releaseControl,true);
+addEventListener("pointercancel",stopInput,true);
+addEventListener("lostpointercapture",e=>{if(stick?.id===e.pointerId||boostId===e.pointerId)stopInput()},true);
+function flightInput(e){
+ return inSortie&&!paused&&!panel&&W>=H&&e.button===0&&!document.hidden&&!document.querySelector("dialog[open]");
+}
+cv.addEventListener("pointerdown",e=>{
+ if(!flightInput(e))return;
+ e.preventDefault();startBoost(e.pointerId);
+ if(boostId===e.pointerId)capture(cv,e)
 });
-for (let ev of ["pointerup", "pointercancel", "lostpointercapture"])
-  cv.addEventListener(ev, (e) => {
-    if (boostId === e.pointerId) stopBoost();
-  });
-let joy = $("joy");
 function aim(e) {
   let r = joy.getBoundingClientRect(),
     rad = r.width * 0.31,
@@ -201,23 +214,15 @@ function aim(e) {
   joy.style.setProperty("--y", stick.y * rad + "px");
 }
 joy.addEventListener("pointerdown", (e) => {
-  if (stick || panel || paused || H > W) return;
+  if(!flightInput(e))return;
   e.preventDefault();
-  stick = { id: e.pointerId, x: 0, y: 0 };
-  joy.setPointerCapture(e.pointerId);
-  aim(e);
+  // A fresh steering gesture can always reclaim a missing WebView release.
+  stick={id:e.pointerId,x:0,y:0};capture(joy,e);aim(e)
 });
-joy.addEventListener("pointermove", (e) => {
-  if (stick?.id === e.pointerId) aim(e);
-});
-for (let ev of ["pointerup", "pointercancel", "lostpointercapture"])
-  joy.addEventListener(ev, (e) => {
-    if (stick?.id === e.pointerId) {
-      stick = null;
-      joy.style.setProperty("--x", "0px");
-      joy.style.setProperty("--y", "0px");
-    }
-  });
+addEventListener("pointermove",e=>{
+ if(!e.buttons)return releaseControl(e);
+ if(stick?.id===e.pointerId)aim(e)
+},true);
 addEventListener("keydown", (e) => {
   if (panel || paused || H > W) return;
   if (e.code === "Space") e.preventDefault();

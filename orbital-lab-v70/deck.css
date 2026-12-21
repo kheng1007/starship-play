@@ -819,9 +819,12 @@ output {
   border: 1px solid #aff6ff66;
 }
 .joy {
-  bottom: calc(var(--b) + 4px);
-  left: var(--l);
-  width: clamp(100px, 26vh, 150px);
+  --base: clamp(100px, 26vh, 150px);
+  --extra: calc(var(--base) * 0.05);
+  bottom: max(env(safe-area-inset-bottom), calc(var(--b) + 4px - var(--extra)));
+  left: max(env(safe-area-inset-left), calc(var(--l) - var(--extra)));
+  width: calc(var(--base) * 1.1);
+  border: 1.1px solid #aff6ff66;
   aspect-ratio: 1;
   background: radial-gradient(circle, #040f1966 60%, #6ea7b729 61%);
 }
@@ -831,12 +834,12 @@ output {
   border-style: dashed;
 }
 .knob {
-  width: 40%;
-  height: 40%;
-  left: 30%;
-  top: 30%;
+  width: calc((var(--base) - 2px) * 0.44);
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
   background: radial-gradient(at 34% 20%, #a8f2f78a, #305064aa);
-  transform: translate(var(--x, 0), var(--y, 0));
+  transform: translate(-50%, -50%) translate(var(--x, 0), var(--y, 0));
 }
 .note,
 .boost,
@@ -1507,8 +1510,8 @@ output {
   inset: 0;
   background: repeating-linear-gradient(
     to right,
-    transparent 0 calc(20% - 2px),
-    #031425 0 20%
+    transparent 0 calc(25% - 2px),
+    #031425 0 25%
   );
 }
 .boostbar #boostbar {
@@ -1734,3 +1737,7 @@ output {
     height: 28vh;
   }
 }
+#field,#joy,.boost{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
+.knob{pointer-events:none}
+.stats,.hunt,#course,#signal,#weaponHud,#kills{pointer-events:auto;touch-action:none}
+.joy{left:max(calc(env(safe-area-inset-left) + 6px),calc(var(--l) - var(--extra)));bottom:max(calc(env(safe-area-inset-bottom) + 6px),calc(var(--b) + 4px - var(--extra)))}

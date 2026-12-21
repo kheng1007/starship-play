@@ -1,5 +1,5 @@
 // Only the simulation clock advances the drive. A spent tank requires a fresh press.
-const DRIVE = { capacity: 5, recharge: 0.5, lock: 3, restart: 1 };
+const DRIVE = { capacity: 4, recharge: 0.4, lock: 3, restart: 1 };
 let energy = DRIVE.capacity,
   lock = 0,
   exhausted = false,
