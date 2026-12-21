@@ -1,0 +1,13 @@
+Chromium 156.0.8078.79 headless, touch, RAF ms. 30 warmup + 240 measured intervals per sample
+932 1 flight {'fps': 59.75, 'mean': 16.74, 'p95': 16.8, 'over25': 1, 'canvas': [932, 430], 'alive': True, 'audio': 'running'}
+932 1 stress {'fps': 60, 'mean': 16.67, 'p95': 16.8, 'over25': 0, 'canvas': [932, 430], 'alive': True, 'audio': 'running'}
+932 2 flight {'fps': 58.07, 'mean': 17.22, 'p95': 16.8, 'over25': 8, 'canvas': [1150, 531], 'alive': True, 'audio': 'running'}
+932 2 stress {'fps': 52.94, 'mean': 18.89, 'p95': 33.3, 'over25': 31, 'canvas': [820, 378], 'alive': True, 'audio': 'running'}
+932 3 flight {'fps': 56.69, 'mean': 17.64, 'p95': 33.2, 'over25': 14, 'canvas': [971, 448], 'alive': True, 'audio': 'running'}
+932 3 stress {'fps': 56.7, 'mean': 17.64, 'p95': 33.3, 'over25': 14, 'canvas': [820, 378], 'alive': True, 'audio': 'running'}
+667 1 flight {'fps': 60, 'mean': 16.67, 'p95': 16.7, 'over25': 0, 'canvas': [667, 375], 'alive': True, 'audio': 'running'}
+667 1 stress {'fps': 58.3, 'mean': 17.15, 'p95': 16.8, 'over25': 7, 'canvas': [667, 375], 'alive': True, 'audio': 'running'}
+667 2 flight {'fps': 57.6, 'mean': 17.36, 'p95': 16.8, 'over25': 10, 'canvas': [880, 495], 'alive': True, 'audio': 'running'}
+667 2 stress {'fps': 56.92, 'mean': 17.57, 'p95': 33.2, 'over25': 13, 'canvas': [743, 417], 'alive': True, 'audio': 'running'}
+667 3 flight {'fps': 54.14, 'mean': 18.47, 'p95': 33.3, 'over25': 26, 'canvas': [880, 495], 'alive': True, 'audio': 'running'}
+667 3 stress {'fps': 52.94, 'mean': 18.89, 'p95': 33.4, 'over25': 32, 'canvas': [743, 417], 'alive': True, 'audio': 'running'}

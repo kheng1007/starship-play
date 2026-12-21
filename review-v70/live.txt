@@ -1,0 +1,3 @@
+normal 244 frames in 10.98 sec ['fighter', 8.15290000000004, 100, [], False]
+?ads=test&demo=10 320 frames in 11.5 sec ['lance', 10.779600000000006, 748, [3], False]
+?ads=test&demo=20 466 frames in 18.32 sec ['siege', 16.526099999999904, 3433, [], True]

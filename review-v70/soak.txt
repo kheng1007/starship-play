@@ -1,0 +1,1 @@
+{'summary': {'elapsed': 599.999999999783, 'hp': 2146, 'shield': 1287, 'kills': 437, 'max': [24, 63, 9, 100], 'coins': 3729, 'cores': 20, 'warned': True, 'hunt': True, 'conquered': True}, 'corner': [3300, 2400]}

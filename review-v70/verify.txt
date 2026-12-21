@@ -1,0 +1,2 @@
+['bomber', 'cruiser', 'lance', 'siege']
+PASS cross-sector kills, death, extraction, paid unlocks, demos, beta guide, settings, feedback, isolation, test parameters, charge, death, reload, cancel & confirm reset
