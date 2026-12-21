@@ -1741,3 +1741,18 @@ output {
 .knob{pointer-events:none}
 .stats,.hunt,#course,#signal,#weaponHud,#kills{pointer-events:auto;touch-action:none}
 .joy{left:max(calc(env(safe-area-inset-left) + 6px),calc(var(--l) - var(--extra)));bottom:max(calc(env(safe-area-inset-bottom) + 6px),calc(var(--b) + 4px - var(--extra)))}
+.shipChoices{grid-template-rows:repeat(5,minmax(0,1fr));gap:.6vh}
+.shipChoice{min-height:0;padding:0 2%;font-size:clamp(12px,1.5vw,19px)}
+.shipChoice>img{height:8.5vh;width:26%;margin-right:3%}
+.shipChoice small,.shipChoice em{font-size:clamp(9px,1.13vw,12px);margin-top:1px;letter-spacing:.3px}
+@media(max-height:480px){.shipChoice small{display:none}}
+#atlas{width:min(780px,94vw);max-height:94vh;padding:3vh 2vw}
+#routes{display:grid;grid-template-columns:1fr 1fr;gap:1vw;margin:2.5vh 0}
+#routes button{background-size:cover;background-position:center;height:auto;padding:4vh 1.6vw;text-align:left;border:1px solid #587283;opacity:1;font:600 clamp(12px,1.45vw,16px) Arial;color:#d9e9f1;margin:0}
+#routes .here{border-color:#78ffdf}
+#routes strong{font:900 italic 2.6vw Arial;display:block;margin:1.6vh 0 3vh;color:white}
+#routes small,#routes b{color:#81eadf;font-size:clamp(10px,1.15vw,14px);letter-spacing:.4px}
+#routes b{display:block;margin-top:3vh;color:#ffcd80}
+#routes p{margin:1.5vh 0}
+#routes .cash img{width:14px;height:14px}
+#routes button:disabled{filter:saturate(.66)}

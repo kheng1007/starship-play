@@ -98,10 +98,10 @@ function permits(k) {
   const from = u.previous;
   const hull = profile.hull[from],
     gun = Math.max(
-      ...profile.slots[from].filter((s) => s.type === "gun").map((s) => s.lv),
+      ...profile.slots[from].filter((s) => s.type === (u.primary||"gun")).map((s) => s.lv),
     );
   const cleared = profile.clearances.includes(k);
-  const ready =
+  const ready =profile.owned[from]&&
     hull >= u.hull &&
     gun >= u.gun &&
     cleared &&
@@ -135,10 +135,10 @@ function previewShip(k) {
       "Hull level",
       Math.min(u.hull, hull) + " / " + u.hull,
     ) +
-    entry(gun >= u.gun, "One main gun", Math.min(u.gun, gun) + " / " + u.gun) +
+    entry(gun >= u.gun, u.primary?"One laser":"One main gun", Math.min(u.gun, gun) + " / " + u.gun) +
     entry(
       cleared,
-      "Defeat " + MINI_SPECS[u.boss - 1].name + " & extract",
+      "Defeat " + zone(u.sector||0).mini[u.boss - 1].name + " & extract",
       cleared ? "DONE" : "OPEN",
     ) +
     entry(

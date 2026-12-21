@@ -10,3 +10,4 @@
 
 2. controls.py 两种尺寸通过，基座与帽及触区放大 10%，4 秒冲刺 10 秒恢复 3 秒锁定。game.js 补全全局中断与重新接管，deck.css 隔离 HUD。旧线上 33 文件与 main 一致。实体 iPhone 待测。
 3. artillery.js 实装锁线、穿越、撤出。pass.py 第一舰 375 射程，对岸 495，实际护盾 65→17，反击扣敌舰63。完整矩阵待测。
+4. 双星域、五舰、八首领与星图 / 日志已集成。drydock.js / rules.js / craft.js / game.js 等。hardpoints.py 155520 挂点，routes.py 240 种直飞样本，idle.py 覆盖 1/3/10/20min；原地零入账，绕圈可能持续积货。经济和公测验收继续。

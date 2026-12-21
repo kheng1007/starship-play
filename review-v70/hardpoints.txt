@@ -1,0 +1,1 @@
+{'sockets': 155520, 'damageTests': 155520, 'visual': 3456, 'thresholds': 180, 'maxError': 1.8640052559248943e-06}

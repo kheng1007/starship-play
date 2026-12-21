@@ -117,8 +117,8 @@ function updateOperations() {
           baseX: s.x,
           baseY: s.y,
           wait: 1.75 + 0.28 * j,
-          hp: BALANCE.elite.hp,
-          max: BALANCE.elite.hp,
+          hp: zone().elite.hp,
+          max: zone().elite.hp,
           s: 83,
         });
       }
@@ -339,14 +339,13 @@ function drawWrecks() {
 
 function showRecords() {
   const next = Rules.unlocks.find((u) => !profile.owned[u.ship]);
-  $("trophies").innerHTML = [...MINI_SPECS.map((b) => b.name), "IRONWING"]
+  $("trophies").innerHTML = [...zone().mini.map((b) => b.name), zone().hunter]
     .map((name, i) => {
-      const done = profile.victories.includes(i + 1);
+      const done = records().includes(i + 1);
       return (
         '<section class="' +
         (done ? "secured" : "") +
-        '"><img src="art/boss' +
-        i +
+        '"><img src="art/' + (profile.sector?"ice"+(i+2):"boss"+i)+
         '.webp" alt=""><b>' +
         name +
         "</b><small>" +
@@ -358,8 +357,8 @@ function showRecords() {
   $("hangarCount").textContent =
     "FLEET   " +
     names.filter((k) => profile.owned[k]).length +
-    " / 3    ·    " +
-    (profile.conquered ? "SECTOR CONQUERED" : "IRONWING AT 03:00");
+     " / 5    ·    " +
+    (profile[profile.sector?"iceConquered":"conquered"]?"SECTOR CONQUERED":zone().hunter+" AT 03:00");
   const btn = $("nextGoal");
   btn.disabled = !next;
   if (next) {
@@ -371,9 +370,9 @@ function showRecords() {
       (p.hull < next.hull
         ? "HULL " + p.hull + "/" + next.hull
         : p.gun < next.gun
-          ? "GUN " + p.gun + "/" + next.gun
+          ? (next.primary?"LASER ":"GUN ") + p.gun + "/" + next.gun
           : !p.cleared
-            ? MINI_SPECS[next.boss - 1].name + " + EXTRACT"
+            ? zone(next.sector||0).mini[next.boss - 1].name + " + EXTRACT"
             : p.ready
               ? "PURCHASE"
               : "VIEW COST") +
@@ -384,7 +383,7 @@ function showRecords() {
     };
   } else
     btn.textContent =
-      profile.victories.length === 4
+      records().length === 4
         ? "ALL RECORDS SECURED"
         : "DEFEAT EACH BOSS AND EXTRACT";
   $("records").showModal();

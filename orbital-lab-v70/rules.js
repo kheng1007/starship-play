@@ -19,16 +19,20 @@ const Rules = (() => {
       gold: 23500,
       cores: 55,
     },
+    {ship:"lance",previous:"cruiser",sector:1,boss:2,hull:10,gun:10,gold:97000,cores:220},
+    {ship:"siege",previous:"lance",sector:1,primary:"laser",boss:3,hull:10,gun:10,gold:215000,cores:460},
   ];
+  const ice = {bossHP:[2900,6200,11000,25000],bossGold:[200,420,735,1280],bounties:[4,9,18,37],
+    normal:{hp:210,damage:14,coins:24},elite:{hp:490,damage:23,coins:66}};
   const rates = [80, 70, 60, 50, 40, 35, 30, 25, 20, 15];
   const prices = [
     25, 30, 35, 40, 45, 50, 55, 60, 70, 70, 75, 80, 85, 90, 95, 100, 110, 120,
     140,
   ];
-  const economy = [1, 1.64, 2.24],
-    power = [1, 1.65, 2.7],
-    hp = [100, 180, 300],
-    shield = [65, 100, 180];
+  const economy = [1, 1.64, 2.24,4.6,6.2],
+    power = [1, 1.65, 2.7,4.5,5.6],
+    hp = [100, 180, 300,230,480],
+    shield = [65, 100, 180,140,280];
   const bounties = [1, 3, 8, 20],
     bossHP = [590, 1660, 3900, 9300],
     bossGold = [60, 138, 255, 438];
@@ -83,7 +87,7 @@ const Rules = (() => {
     };
   }
   return {
-    signalPlan,
+    ice,signalPlan,
     quote,
     unlocks,
     visual,

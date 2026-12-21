@@ -2,14 +2,15 @@
 function freshProfile() {
   return {
     v: 70,
+    sector:0,iceVictories:[],iceConquered:false,
     victories: [],
     clearances: [],
     coins: 80,
     cores: 0,
     xp: 0,
-    owned: { fighter: true, bomber: false, cruiser: false },
+    owned: { fighter: true, bomber: false, cruiser: false,lance:false,siege:false },
     kind: "fighter",
-    hull: { fighter: 1, bomber: 1, cruiser: 1 },
+    hull: { fighter: 1, bomber: 1, cruiser: 1,lance:1,siege:1 },
     pity: Object.fromEntries(names.map((k) => [k, 0])),
     slots: Object.fromEntries(
       names.map((k) => [k, FIXED[k].map((type) => ({ type, lv: 1, miss: 0 }))]),
@@ -24,6 +25,7 @@ function validProfile(p) {
     amount(lv) && lv >= 1 && lv <= 20 && amount(f) && f <= 17;
   return (
     p?.v === 70 &&
+    [0,1].includes(p.sector)&&typeof p.iceConquered==="boolean"&&Array.isArray(p.iceVictories)&&new Set(p.iceVictories).size===p.iceVictories.length&&p.iceVictories.every(id=>[1,2,3,4].includes(id))&&
     Array.isArray(p.victories) &&
     new Set(p.victories).size === p.victories.length &&
     p.victories.every((id) => [1, 2, 3, 4].includes(id)) &&
@@ -49,10 +51,10 @@ function validProfile(p) {
 }
 function importV4(p) {
   const n = freshProfile();
-  for (const k of ["coins", "xp", "kind", "sorties", "conquered", "owned"])
+  for (const k of ["coins", "xp", "kind", "sorties", "conquered"])
     n[k] = p[k];
   n.cores = p.crystals;
-  for (let k of names) {
+  Object.assign(n.owned,p.owned);for(let k of names.slice(0,3)){
     n.hull[k] = p.hull[k] + 1;
     n.cores += p.plans[k].orange * 3 + p.plans[k].red * 8;
     for (let [i, it] of p.slots[k].entries()) {
@@ -81,7 +83,8 @@ function readProfile() {
             obj = {
               ...obj,
               v: 70,
-              victories: Rules.unlocks
+              sector:0,iceVictories:[],iceConquered:false,
+    victories: Rules.unlocks
                 .filter((u) => obj.clearances.includes(u.ship))
                 .map((u) => u.boss),
             };
@@ -95,6 +98,11 @@ function readProfile() {
             obj = importV4(obj);
             loadNotice = "V6.5 SAVE IMPORTED";
           }
+        }
+        if(obj.v===70 && !Object.hasOwn(obj.owned,"lance")){
+          const f=freshProfile()
+          for(const key of ["owned","slots","pity","hull"]) for(const k of names.slice(3))obj[key][k]=f[key][k]
+          Object.assign(obj,{sector:0,iceConquered:false,iceVictories:[]})
         }
         if (validProfile(obj)) return obj;
       } catch {}

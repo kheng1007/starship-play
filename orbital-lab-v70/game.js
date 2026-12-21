@@ -1,4 +1,4 @@
-const names = ["fighter", "bomber", "cruiser"];
+const names = ["fighter", "bomber", "cruiser","lance","siege"];
 const assetData = Object.fromEntries(
   [
     "enemy",
@@ -16,7 +16,7 @@ const assetData = Object.fromEntries(
   ].map((n) => [n, "art/" + n + ".webp"]),
 );
 assetData.space = "art/reach.webp";
-assetData.ice1="art/ice1.webp";
+for(const id of ["ice","shipyard","ice0","ice1","ice2","ice3","ice4","ice5"])assetData[id]="art/"+id+".webp";
 Object.assign(assetData, {
   fleet: "art/fleet.webp",
   raptor: "art/raptor.webp",
@@ -80,6 +80,8 @@ const ships = {
     w: 152,
     range: 440,
   },
+lance:{name:"VEGA · L4",doctrine:"LANCER   /   Twin long-range lasers, light armor.",type:"LANCER / PRECISION",speed:278,turn:9,w:127,hp:230,range:515},
+siege:{name:"ATLAS · S5",doctrine:"SIEGE   /   Twin blast magazines, slow to turn.",type:"SIEGE / ARTILLERY",speed:166,turn:4,w:158,hp:480,range:455},
 };
 let kind = "fighter",
   hp = 100,
@@ -119,8 +121,8 @@ function enemy(x, y) {
     x,
     y,
     a: 0,
-    hp: BALANCE.normal.hp,
-    max: BALANCE.normal.hp,
+    hp: zone().normal.hp,
+    max: zone().normal.hp,
     wait: 0.6 + rand() * 1.8,
     s: 55 + rand() * 12,
   };
@@ -133,7 +135,6 @@ function resetEnemies() {
     enemy(120, 425),
   ];
 }
-resetEnemies();
 function docked() {
   return panel && !inSortie && !$("hangar").hidden && !pendingAd;
 }
@@ -287,6 +288,7 @@ function openHangar() {
 }
 $("hangarBtn").onclick = openHangar;
 $("close").onclick = launchSortie;
+for(const k of names.slice(3))$(k+"Select").onclick=()=>fleetTap(k);
 $("fighterSelect").onclick = () => fleetTap("fighter");
 $("cruiserSelect").onclick = () => fleetTap("cruiser");
 $("bomberSelect").onclick = () => fleetTap("bomber");
@@ -301,7 +303,7 @@ $("resumeBtn").onclick = () => setPaused(false);
 $("fleetTab").onclick = () => setPortPage("fleet");
 $("equipTab").onclick = () => setPortPage("equip");
 $("hullUpgrade").onclick = upgradeHull;
-$("sectorBtn").onclick = $("sectorProgress").onclick = showRecords;
+$("sectorBtn").onclick=openAtlas; $("sectorProgress").onclick = showRecords;
 function burst(x, y, s = 1) {
   playSfx(s >= 2 ? "bossBoom" : s >= 0.7 ? "boom" : "hit");
   fx.push({ kind: "boom", x, y, age: 0, s });
@@ -362,8 +364,8 @@ function damage(e, d) {
     }
     if (e.boss) {
       run.bossKilled = true;
-      profile.conquered = true;
-      say("IRONWING DESTROYED · SECTOR CONQUERED");
+      profile[profile.sector?"iceConquered":"conquered"]=true;
+      say(zone().hunter+" DESTROYED · SECTOR CONQUERED");
       saveProfile();
     }
   }
@@ -395,7 +397,7 @@ function update(dt) {
   let f =
     1 -
     Math.exp(
-      -(m > 0.001 ? { fighter: 16, bomber: 8, cruiser: 5.5 }[kind] : 19) * dt,
+      -(m > 0.001 ? { fighter: 16, bomber: 8, cruiser: 5.5,lance:12,siege:4.6 }[kind] : 19) * dt,
     );
   vx += ((m ? (x / m) * speed : 0) - vx) * f;
   vy += ((m ? (y / m) * speed : 0) - vy) * f;
@@ -427,12 +429,12 @@ function update(dt) {
   if (!run.warned && run.elapsed >= 150 && !run.bossKilled) {
     run.warned = true;
     playSfx("alarm");
-    say("WARNING · IRONWING AWAKENING IN 30s");
+    say("WARNING · "+zone().hunter+" AWAKENING IN 30s");
   }
   if (!run.hunted && run.elapsed >= 180 && !run.bossKilled) {
     run.hunted = true;
     playSfx("alarm");
-    say("IRONWING IS HUNTING YOU");
+    say(zone().hunter+" IS HUNTING YOU");
   }
   if (
     run.signal?.state === "active" &&
@@ -464,7 +466,7 @@ function update(dt) {
     if (e.boss) e.aggro = true;
     if ((e.boss || e.mini) && e.aggro && !announced.has(e)) {
       announced.add(e);
-      arrival = { name: e.boss ? "IRONWING" : e.name, at: t };
+      arrival = { name: e.name, at: t };
       playSfx("contact");
     }
     e.a = (e.telegraph ? e.aim : a) + Math.PI / 2;
@@ -476,7 +478,12 @@ function update(dt) {
             ? 100
             : 82,
       hold = e.boss ? 135 : e.mini ? e.hold : 185;
-    if (d > hold) {
+    if(profile.sector&&!e.boss&&(!e.mini||e.mini===1)&&d<380&&!e.telegraph){
+       const side=(e.s%2<1?1:-1)*dt*(e.mini?133:86)
+       e.x=clamp(e.x-side*Math.sin(a),-WORLD.x,WORLD.x)
+       e.y=clamp(e.y+side*Math.cos(a),-WORLD.y,WORLD.y)
+    }
+    if (d > hold && !(profile.sector&&e.telegraph)) {
       e.x = clamp(e.x + Math.cos(a) * speed * dt, -WORLD.x, WORLD.x);
       e.y = clamp(e.y + Math.sin(a) * speed * dt, -WORLD.y, WORLD.y);
     }
@@ -486,7 +493,7 @@ function update(dt) {
     }
     e.wait -= dt;
     if (e.wait <= 0 && d < (e.boss ? 530 : e.mini ? 460 : 360)) {
-      if (e.boss || e.mini >= 2) bossSalvo(e, a);
+      if(profile.sector&&(e.boss||e.mini))iceSalvo(e,a); else if (e.boss || e.mini >= 2) bossSalvo(e, a);
       else if (e.mini === 1) {
         e.wait = 0.85;
         hostileRound(e, a, 360, e.damage);
@@ -498,7 +505,7 @@ function update(dt) {
           vx: Math.cos(a) * 245,
           vy: Math.sin(a) * 245,
           life: 1.6,
-          d: e.elite ? BALANCE.elite.damage : BALANCE.normal.damage,
+          d: e.elite ? zone().elite.damage : zone().normal.damage,
           enemy: true,
           raider: !!e.raider,
         });
@@ -555,7 +562,7 @@ function update(dt) {
               o.hp > 0 &&
               len(o.x - b.x, o.y - b.y) < (b.radius || 93)
             )
-              damage(o, b.d * (kind === "bomber" ? 0.85 : 0.65));
+              damage(o, b.d * (kind==="siege"?.93:kind === "bomber" ? 0.85 : 0.65));
         } else {
           damage(e, b.d);
           fx.push({ kind: "hit", x: b.x, y: b.y, age: 0, s: 0.3 });
@@ -571,7 +578,7 @@ function update(dt) {
   );
   spawnClock -= dt;
   if (spawnClock <= 0 && enemies.filter((e) => !e.boss && !e.mini).length < 9) {
-    spawnClock = 1.65;
+    spawnClock = profile.sector?1.48:1.65;
     let a = rand() * TAU,
       r = 530 + rand() * 170;
     let e = enemy(
@@ -580,7 +587,7 @@ function update(dt) {
     );
     if (rand() < 0.12) {
       e.elite = true;
-      e.hp = e.max = BALANCE.elite.hp;
+      e.hp = e.max = zone().elite.hp;
       e.s = 85;
     }
     enemies.push(e);
@@ -733,7 +740,7 @@ function renderRadar() {
 let sky,
   skyKey = "";
 function skyPlate(bg, w, h) {
-  const key = [w, h, dpr].join();
+  const key = [w,h,dpr,profile.sector].join();
   if (key !== skyKey) {
     skyKey = key;
     sky = document.createElement("canvas");
@@ -759,7 +766,7 @@ function skyPlate(bg, w, h) {
 }
 function draw() {
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  let bg = imgs.space;
+  let bg = profile.sector?imgs.ice:imgs.space;
   if (!bg) return;
   let sc = Math.max(W / bg.naturalWidth, H / bg.naturalHeight) * 1.13,
     bw = bg.naturalWidth * sc,
@@ -1008,6 +1015,7 @@ const BASE_STATS = Object.fromEntries(
     fighter: ["gun", "gun", "shield"],
     bomber: ["gun", "gun", "missile", "shield"],
     cruiser: ["gun", "gun", "missile", "laser", "shield"],
+    lance:["laser","laser","gun","shield"],siege:["missile","missile","gun","gun","shield"],
   };
 let portPage = "fleet",
   selectedSlot = 0;
@@ -1024,7 +1032,7 @@ function validV4(p) {
     typeof p.conquered !== "boolean"
   )
     return false;
-  for (let k of Object.keys(FIXED)) {
+  for (let k of names.slice(0,3)) {
     if (
       typeof p.owned[k] !== "boolean" ||
       !Number.isInteger(p.hull?.[k]) ||
@@ -1118,8 +1126,8 @@ function itemDef(it, k = kind) {
     tier = Rules.visual(it.lv);
   return {
     ...d,
-    range: it.type === "missile" && k === "bomber" ? 485 : d.range,
-    delay:
+    range: k==="lance"&&it.type==="laser"?515+tier*20:k==="siege"&&it.type==="missile"?455+tier*10:it.type === "missile" && k === "bomber" ? 485 : d.range,
+    delay:k==="lance"&&it.type==="laser"?.105:k==="siege"&&it.type==="missile"?.75:
       it.type === "missile" && k === "bomber"
         ? 0.96
         : k === "cruiser" && it.type === "gun"
@@ -1131,7 +1139,7 @@ function itemDef(it, k = kind) {
     dmg: Math.round(d.dmg * SHIP_DAMAGE[k] * Rules.grow(it.lv) * 10) / 10,
     radius:
       it.type === "missile"
-        ? (k === "bomber" ? [132, 156, 182] : [93, 110, 130])[tier]
+        ? (k==="siege"?[165,194,220]:k === "bomber" ? [132, 156, 182] : [93, 110, 130])[tier]
         : 0,
   };
 }
@@ -1221,12 +1229,12 @@ function refreshHangar() {
   let [name, code] = ships[kind].name.split(" · ");
   $("heroName").textContent = name;
   $("shipClass").textContent = code + "  /  " + ships[kind].type.split(" /")[0];
-  $("sectorProgress").textContent =
+  sectorLabels();$("sectorProgress").textContent =
     "LOG  " +
-    profile.victories.length +
+    records().length +
     "/4   ·   FLEET  " +
     names.filter((k) => profile.owned[k]).length +
-    "/3   ›";
+    "/5   ›";
   $("saveStatus").textContent = loadNotice;
   let st = ships[kind],
     power = Math.round(
@@ -1265,7 +1273,7 @@ function refreshHangar() {
 function bossSpeed(sec) {
   return Math.min(408, 166 + Math.max(0, sec - 180) * 0.765);
 }
-const MINI_SPECS = [
+const KEPLER = [
   {
     name: "RAZOR",
     x: -635,
@@ -1303,9 +1311,15 @@ const MINI_SPECS = [
     xp: 500,
   },
 ];
+const sectors=[
+ {title:"KEPLER REACH",hunter:"IRONWING",mini:KEPLER,normal:BALANCE.normal,elite:BALANCE.elite,bossGold:Rules.bossGold,bounties:Rules.bounties,bossHP:Rules.bossHP,x:1660,y:-1190,ship:"AEGIS",rating:150,risk:"Mining belt · Watch for snipers."},
+ {...Rules.ice,title:"FARADAY YARD",hunter:"NEMESIS",x:-1910,y:1360,ship:"RAPTOR / VANGUARD",rating:1100,risk:"Flanking patrols · Paired snipers.",
+ mini:[["SHEAR",720,-430,116,178,175,21],["HELIX",-860,-890,146,90,240,31],["TALON",1490,980,176,78,260,48]].map(([name,x,y,s,speed,hold,damage],i)=>({name,x,y,s,speed,hold,damage,hp:Rules.ice.bossHP[i],xp:[240,480,830][i]}))}
+]
 function resetSector() {
+  seed=(718+profile.sorties*293+profile.sector*2081)>>>0;
   resetEnemies();
-  for (let [i, m] of MINI_SPECS.entries())
+  for (let [i, m] of zone().mini.entries())
     enemies.push({
       ...m,
       mini: i + 1,
@@ -1319,11 +1333,10 @@ function resetSector() {
       homeY: m.y,
     });
   boss = {
-    x: 1660,
-    y: -1190,
+    x:zone().x,y:zone().y,name:zone().hunter,damage:profile.sector?68:46,
     a: Math.PI,
-    hp: BALANCE.boss.hp,
-    max: BALANCE.boss.hp,
+    hp: zone().bossHP[3],
+    max: zone().bossHP[3],
     s: 230,
     wait: 1.8,
     boss: true,
@@ -1334,20 +1347,20 @@ function resetSector() {
   enemies.push(boss);
   loot = [];
   spawnClock = 1;
-  seed = (718 + profile.sorties * 293) >>> 0;
+
 }
 function spawnLoot(e) {
   const rank = e.boss ? 4 : e.mini || 0;
   const coins = rank
-    ? Rules.bossGold[rank - 1]
+    ? zone().bossGold[rank - 1]
     : e.elite
-      ? BALANCE.elite.coins
-      : BALANCE.normal.coins;
+      ? zone().elite.coins
+      : zone().normal.coins;
   loot.push({
     x: e.x,
     y: e.y,
     coins,
-    cores: Rules.bounties[rank - 1] || 0,
+    cores: zone().bounties[rank - 1] || 0,
     repair: !!e.mini || (!rank && rand() < BALANCE.normal.repair),
     age: 0,
   });
@@ -1452,11 +1465,11 @@ function updateHuntHUD() {
       ? "SECTOR CONQUERED"
       : boss?.aggro
         ? boss.hp < boss.max * 0.48
-          ? "IRONWING · OVERDRIVE"
-          : "IRONWING HUNTING"
+          ? zone().hunter+" · OVERDRIVE"
+          : zone().hunter+" HUNTING"
         : run.elapsed >= 150
           ? "BOSS AWAKENING"
-          : "KEPLER REACH",
+          : zone().title,
   );
   readout("flightTime", fmtTime(run.elapsed));
   readout(
@@ -1635,12 +1648,12 @@ function finishSortie(reason) {
   let cleared = "";
   if (reason === "EXTRACTED") {
     for (const id of [...run.down, ...(run.bossKilled ? [4] : [])])
-      if (!profile.victories.includes(id)) profile.victories.push(id);
+      if (!records().includes(id)) records().push(id);
   }
   if (reason === "EXTRACTED")
     for (let rule of Rules.unlocks) {
       if (
-        rule.previous === kind &&
+        (rule.sector||0)===profile.sector&&rule.previous === kind &&
         run.down.includes(rule.boss) &&
         !profile.clearances.includes(rule.ship)
       ) {
@@ -2377,7 +2390,7 @@ Promise.all(
   ),
 )
   .then(async () => {
-    initializeScenery();
+    if(profile.sector&&!yardOpen())profile.sector=0;initializeScenery();
     ready = true;
     $("loading").hidden = true;
     $("testFlag").hidden = !sandboxAds;

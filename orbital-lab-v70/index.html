@@ -94,7 +94,7 @@
           </div>
           <div class="heroShip">
             <canvas id="model" width="820" height="820" hidden></canvas>
-            <img id="fighterImg" alt="Fighter" /><img
+            <img id="lanceImg" alt="" hidden><img id="siegeImg" alt="" hidden><img id="fighterImg" alt="Fighter" /><img
               id="bomberImg"
               alt="Bomber"
               hidden
@@ -138,6 +138,8 @@
                   ><em id="cruiserState"></em
                 ></span>
               </button>
+<button id="lanceSelect" class="shipChoice"><img id="lanceThumb" alt=""><span>VEGA L4<small>PRECISION · 4 SLOTS</small><em id="lanceState"></em></span></button>
+<button id="siegeSelect" class="shipChoice"><img id="siegeThumb" alt=""><span>ATLAS S5<small>SIEGE · 5 SLOTS</small><em id="siegeState"></em></span></button>
             </div>
           </div>
           <div id="equipPage" hidden>
@@ -165,7 +167,7 @@
     <div id="resultPanel" class="overlay" hidden>
       <div class="resultCard">
         <img id="reportHull" alt="" />
-        <div class="kicker">SORTIE REPORT &nbsp; / &nbsp; KEPLER REACH</div>
+        <div class="kicker">SORTIE REPORT &nbsp; / &nbsp; <span class="sectorName">KEPLER REACH</span></div>
         <h2 id="resultTitle"></h2>
         <div id="resultStats"></div>
         <div id="resultLoot"></div>
@@ -176,7 +178,7 @@
     </div>
     <div id="pausePanel" class="overlay" hidden>
       <div class="resultCard">
-        <div class="kicker">KEPLER REACH &nbsp; / &nbsp; STANDBY</div>
+        <div class="kicker"><span class="sectorName">KEPLER REACH</span> &nbsp; / &nbsp; STANDBY</div>
         <h2>FLIGHT PAUSED</h2>
         <p>
           Steer with the stick or WASD. Hold open space or the spacebar to
@@ -232,7 +234,7 @@
       </div>
     </dialog>
     <dialog id="records">
-      <div class="kicker">KEPLER REACH &nbsp; / &nbsp; FLIGHT LOG</div>
+      <div class="kicker"><span class="sectorName">KEPLER REACH</span> &nbsp; / &nbsp; FLIGHT LOG</div>
       <h2>SECTOR RECORDS</h2>
       <div id="trophies"></div>
       <div id="hangarCount"></div>
@@ -257,6 +259,8 @@
     <script src="craft.js"></script>
     <script src="sector.js"></script>
     <script src="operations.js"></script>
+    <dialog id="atlas"><div class="kicker">NAVIGATION &nbsp; / &nbsp; SELECT A SECTOR</div><div id="routes"></div><button onclick="this.closest('dialog').close()">BACK</button></dialog>
+    <script src="drydock.js"></script>
     <script src="artillery.js"></script>
     <script src="game.js"></script>
     <script src="settlement.js"></script>
