@@ -1,0 +1,605 @@
+@font-face {
+  font-family: Chakra;
+  src: url(art/flight.woff) format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --display: Chakra, Arial, sans-serif;
+  --metal: #bdd0da;
+}
+.symbol {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: middle;
+  flex: none;
+}
+/* A single material and type scale for the port and flight instruments. */
+button,
+.brand,
+.kicker,
+.hptext,
+.stats .name,
+.hunt,
+#weaponHud,
+.boost,
+#kills,
+#course,
+#shipReadout,
+#wallet,
+h1,
+h2,
+.resultGrid,
+.itemDetail header,
+.permitBody,
+.goal b,
+#series,
+#trophies,
+#hangarCount,
+#resultLoot,
+#resultStats p,
+#powerReadout,
+label,
+output {
+  font-family: var(--display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+button {
+  transition:
+    filter 0.14s,
+    background-color 0.14s,
+    border-color 0.14s;
+}
+button:focus-visible {
+  outline-color: #bafcff;
+}
+button.gold,
+.choices .commit:enabled,
+#acquire:enabled {
+  border: none;
+  color: #1a1309;
+  background: linear-gradient(108deg, #fff1c5 -8%, #ffd98b 36%, #eba846 98%);
+  box-shadow:
+    inset 0 2px 0 #fff9,
+    inset 0 -3px #854b2044;
+}
+.portHead {
+  background: linear-gradient(100deg, #0b1a25c9, #020810da 68%, #0b1823f0);
+  box-shadow: 0 4px 24px #0005;
+}
+.brand {
+  letter-spacing: 0.13em;
+}
+#settings {
+  color: #d6e9f0;
+}
+#wallet > span:first-child {
+  color: #96f0e2;
+  letter-spacing: 0.05em;
+}
+h1 {
+  text-shadow:
+    0 3px 18px #001225,
+    0 2px 4px #000;
+  color: #f5f8ff;
+}
+.identity .kicker {
+  letter-spacing: 1.5px;
+}
+#powerReadout {
+  letter-spacing: 0.052em;
+  font-size: clamp(11px, 1.4vw, 18px);
+}
+#viewForms {
+  min-height: 39px;
+  background: linear-gradient(120deg, #113840b8, #05212ec9);
+  border-color: #4a898c;
+  border-left-color: #94f4df;
+}
+.telemetry {
+  background: linear-gradient(90deg, #020b13b8, #06131a47);
+  padding: 1vh 0;
+}
+#shipReadout small {
+  font-size: clamp(10px, 1.15vw, 15px);
+  color: #b5c8d5;
+}
+#shipReadout b {
+  letter-spacing: 0.03em;
+}
+#hullUpgrade,
+#portSound,
+#pauseSound {
+  background: linear-gradient(115deg, #48341ec2, #100f0dcb);
+  border: 1px solid #ccad77ac;
+  letter-spacing: 0.06em;
+}
+#hullUpgrade:disabled {
+  background: #0a1a25bb;
+  border-color: var(--rim);
+}
+.route {
+  background: linear-gradient(98deg, #152e3bdb, transparent 90%);
+  padding-top: 0;
+  box-shadow: inset 0 1px #b4daeb17;
+  gap: 3px;
+}
+#sectorBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  letter-spacing: 0.06em;
+  min-height: 44px;
+}
+#sectorBtn img {
+  width: clamp(40px, 11.7vh, 76px);
+  height: clamp(40px, 11.7vh, 76px);
+  object-fit: contain;
+  filter: drop-shadow(0 0 6px #75dfff55);
+  margin: 0 0.4vw;
+}
+#sectorBtn .kicker {
+  font-size: clamp(10px, 1.12vw, 16px);
+  letter-spacing: 0.095em;
+  margin-bottom: 2px;
+  color: #88e6ed;
+}
+#sectorBtn .symbol {
+  margin-left: 3px;
+}
+#sectorProgress {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  letter-spacing: 0.05em;
+  color: #c3d4df;
+}
+#sectorProgress .symbol {
+  color: var(--ice);
+  height: 1.56em;
+  width: 1.56em;
+}
+.armory {
+  gap: 1.4vh;
+}
+.armory:before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #08111bef 7%,
+    #06111b 48%,
+    #030a11 100%
+  );
+}
+nav button {
+  letter-spacing: 0.13em;
+  color: #a7bece;
+  font-size: clamp(12px, 1.5vw, 18px);
+}
+nav .selected {
+  background: linear-gradient(#f8c37200, #ffc57522);
+  border-bottom: 2px solid #ffd082;
+}
+.shipChoices {
+  gap: 0.65vh;
+}
+.shipChoice {
+  background: linear-gradient(104deg, #192c3cde, #101d2acc 60%, #06111d);
+  color: #e1e9f4;
+  letter-spacing: 0.06em;
+  box-shadow: inset 0 1px #8ac4de0b;
+  border: 1px solid #9fbfd52d;
+  border-left: 2px solid #66859a;
+}
+.shipChoice .symbol {
+  margin-left: auto;
+  margin-right: 2%;
+  width: 1.18em;
+  height: 1.18em;
+  color: #829db1;
+}
+.shipChoice.isLocked > img {
+  opacity: 0.88;
+}
+.shipChoice > img {
+  height: 95%;
+  max-height: 10.6vh;
+  width: 24%;
+  margin-right: 4%;
+  filter: drop-shadow(0 4px 4px #000b);
+}
+.shipChoice.selected {
+  background: linear-gradient(110deg, #234a51, #0f333e 65%, #143239);
+  color: #fff;
+  border-color: #86e4d5a1;
+  border-left: 3px solid var(--ice);
+}
+.shipChoice.selected .symbol {
+  color: var(--ice);
+}
+.shipChoice small,
+.shipChoice em {
+  font: 700 clamp(10px, min(1.23vw, 2.72vh), 16px)/1.24 var(--display);
+  letter-spacing: 0.04em;
+}
+.shipChoice.isLocked em {
+  color: #a6bccd;
+}
+.shipChoice em .cash {
+  margin-left: 0.45em;
+}
+.shipChoice em .cash img {
+  width: 1.15em;
+  height: 1.15em;
+}
+#close {
+  letter-spacing: 0.15em;
+}
+#testFlag {
+  background: #3b2917;
+  letter-spacing: 0.09em;
+  font: 700 9px var(--display);
+  padding: 1px 5px;
+}
+@media (max-width: 760px) {
+  .shipChoice.isLocked em {
+    letter-spacing: 0;
+  }
+  #sectorProgress {
+    font-size: 10px;
+    padding-inline: 0;
+    letter-spacing: 0;
+  }
+  #sectorBtn {
+    gap: 0.35em;
+  }
+  #sectorProgress .symbol {
+    display: none;
+  }
+  #shipReadout {
+    gap: 1.35vw;
+  }
+}
+@media (max-height: 400px) {
+  .telemetry {
+    padding: 0.3vh 0;
+  }
+  #testFlag {
+    font-size: 8px;
+  }
+}
+/* Upgrades */
+.weaponTile {
+  background: linear-gradient(156deg, #314b60a6, #0e2130ba);
+  border-bottom-color: var(--q);
+  letter-spacing: 0.02em;
+}
+.weaponTile.active {
+  background: linear-gradient(165deg, #77522799, #282113ad);
+  outline-color: #dbb66d;
+}
+.tileLv {
+  color: #a8e0f0;
+}
+#itemDetail,
+.itemDetail {
+  font-size: clamp(12px, 1.5vw, 18px);
+  padding-top: 0.8vh;
+}
+.itemDetail header {
+  letter-spacing: 0.03em;
+  font-size: 1.08em;
+}
+.itemDetail header span {
+  font-size: 0.85em;
+}
+.itemDetail .compare {
+  font: 700 1.13em var(--display);
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.rise {
+  color: #92f1d9;
+}
+.grade {
+  font-size: 0.7em;
+  letter-spacing: 0.055em;
+  margin-left: auto;
+  color: #b8cbd8;
+}
+.bill,
+.odds {
+  font: 700 1em var(--display);
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.bill strong,
+.odds span {
+  font-size: 0.87em;
+  letter-spacing: 0.095em;
+  color: var(--metal);
+}
+.odds i {
+  flex: 1;
+  height: 0.45em;
+  background: linear-gradient(
+    to right,
+    #7ae1d7 var(--chance),
+    #41627b69 var(--chance)
+  );
+}
+.odds b {
+  color: var(--ice);
+}
+.itemDetail small {
+  letter-spacing: 0;
+  line-height: 1.3;
+  font: normal clamp(11px, 1.37vw, 16px) Arial;
+  color: #b9cbd5;
+}
+.choices .commit {
+  font-size: clamp(12px, 1.45vw, 17px);
+  letter-spacing: 0.065em;
+}
+.choices .commit:disabled {
+  background: #142332;
+}
+@media (max-height: 410px) {
+  #itemDetail {
+    padding: 0;
+  }
+  .itemDetail header,
+  .compare,
+  .bill,
+  .odds,
+  .itemDetail .choices {
+    margin: 1.2vh 0 0;
+  }
+  .itemDetail small {
+    margin: 1vh 0;
+  }
+}
+/* The rim of the console carries a short reflection, repeated on the flight log. */
+dialog:not(#atlas),
+.resultCard {
+  background:
+    linear-gradient(
+        90deg,
+        #fff3bf,
+        #e5b260 14%,
+        #8daaba55 14.1%,
+        transparent 80%
+      )
+      top/100% 2px no-repeat,
+    linear-gradient(123deg, #122c3be8, #06121ff5 42%, #07131ff0),
+    url(art/galactic.webp) center/cover;
+  border: 1px solid #658aa994;
+  box-shadow:
+    0 18px 65px #000a,
+    inset 0 0 35px #03101c88;
+  max-height: calc(
+    100dvh - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 12px
+  );
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+dialog:not(#atlas) h2,
+.resultCard h2 {
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 5px #040f1b;
+}
+dialog:not(#atlas) .kicker,
+.resultCard .kicker {
+  font-family: var(--display);
+  letter-spacing: 0.16em;
+}
+dialog:not(#atlas) button,
+.resultCard button {
+  letter-spacing: 0.08em;
+  min-height: 42px;
+}
+dialog:where(:not(#atlas))
+  button:where(:not(.gold, .commit, #acquire, :disabled)),
+#pauseSound {
+  background: linear-gradient(125deg, #173246ad, #0a1724);
+  box-shadow: inset 0 0 0 1px #86c2dc40;
+}
+#sound #resetProgress {
+  display: block;
+  margin: 1.7vh auto 0;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-top: 1px solid #fbac9438;
+  width: 90%;
+  font-size: 11px;
+}
+#saveStatus {
+  font: 700 11px var(--display);
+  margin: 0;
+  letter-spacing: 0.16em;
+}
+#sound label,
+#pausePanel label {
+  background: #020b156b;
+  border-block: 1px solid #99cadd33;
+  margin: 2vh auto;
+  color: var(--metal);
+  letter-spacing: 0.08em;
+}
+output {
+  color: var(--gold);
+  font-size: 15px;
+}
+#pausePanel b {
+  color: var(--ice);
+}
+#pausePanel .resultCard {
+  width: min(570px, 86vw);
+  padding: 3vh 4vw;
+}
+#pausePanel p {
+  line-height: 1.52;
+}
+#records #nextGoal:enabled {
+  background: linear-gradient(110deg, #553e24b8, #261f19);
+  border-color: #c69e60;
+}
+#trophies section,
+#series section {
+  background:
+    radial-gradient(ellipse at 50% 28%, #38587a77, transparent 75%), #0e1b2abf;
+  letter-spacing: 0.08em;
+}
+#trophies section.secured {
+  background: radial-gradient(ellipse at 50% 28%, #1b7369, #0c2532 80%);
+}
+#trophies img {
+  filter: saturate(0.86) drop-shadow(0 5px 4px #000a);
+}
+#permitPic {
+  background: radial-gradient(ellipse, #335b7677, transparent 69%);
+  filter: drop-shadow(0 5px 6px #0009);
+}
+#permit .goal {
+  color: #bcd2dd;
+}
+#permit .choices {
+  margin-top: 1vh;
+}
+#resultPanel #reportHull {
+  height: 16vh;
+  top: 0;
+  right: 5%;
+  width: 16%;
+  transform: rotate(32deg);
+  opacity: 1;
+}
+#resultPanel h2 {
+  max-width: 84%;
+  letter-spacing: 0.055em;
+}
+#resultPanel .resultCard {
+  overflow-y: auto;
+}
+#resultStats {
+  background: none;
+}
+.resultGrid {
+  background: #071727e0;
+  color: var(--metal);
+  letter-spacing: 0.14em;
+}
+.resultGrid b {
+  letter-spacing: 0.02em;
+}
+#resultStats p {
+  letter-spacing: 0.07em;
+  color: #d8e6f3;
+}
+#resultLoot {
+  color: var(--ice);
+  letter-spacing: 0.05em;
+}
+dialog#brief {
+  background:
+    linear-gradient(108deg, #03101bf7 27%, #051521db 78%, #03132680),
+    url(art/globe0.webp) right -12vh bottom -7vh/78vh no-repeat,
+    #031321;
+}
+#brief .lessons {
+  gap: 2vw;
+  margin: 2vh 0 0;
+}
+.lessons section {
+  background: linear-gradient(#103043ab, transparent);
+  padding: 1.9vh 1.2vw 0;
+}
+.lessons b {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font: 700 clamp(13px, 1.6vw, 18px) var(--display);
+}
+.lessons svg {
+  width: 7.6vh;
+  height: 7.6vh;
+  color: var(--gold);
+}
+#brief p {
+  margin: 1.8vh 0 0;
+}
+#brief #toPort {
+  margin-left: 0;
+}
+#feedback textarea:focus {
+  outline-color: var(--ice);
+}
+.stats,
+.boost {
+  background: linear-gradient(110deg, #041322e3, #07111ec7);
+  box-shadow: inset 0 0 0 1px #86bcdf26;
+}
+.stats .meter {
+  background: #25394b;
+}
+#flightTime {
+  font: 700 clamp(19px, 5.35vh, 36px)/1.1 var(--display);
+  letter-spacing: 0.06em;
+}
+#huntStatus {
+  color: #98f6e1;
+}
+#huntDetail {
+  letter-spacing: 0.04em;
+}
+#weaponHud,
+#kills {
+  background: linear-gradient(100deg, #05101cda, #05101c80);
+}
+.map canvas {
+  border-color: #79c9df7a;
+}
+.map:focus-visible {
+  outline: 2px solid #99f2ff;
+}
+#pauseBtn {
+  color: #b9e6f7;
+  background: #0a1e2bde;
+}
+#hangarBtn {
+  background: linear-gradient(110deg, #2e2319b3, #160f0985);
+}
+@media (max-height: 405px) {
+  #sound {
+    padding-block: 2vh;
+  }
+  #sound label {
+    margin-block: 1vh;
+  }
+  #pausePanel p {
+    font-size: 13px;
+    margin: 1vh auto;
+  }
+  #resultPanel h2 {
+    font-size: 20px;
+  }
+  #resultStats p {
+    margin: 1.8vh 0;
+  }
+  #brief {
+    padding-block: 3vh;
+  }
+}
+#resultPanel:has(#double:not([hidden])) #returnPort {
+  color: #201709;
+  background: linear-gradient(110deg, #ffe7aa, #edb251);
+}
+#forge > button {
+  padding-inline: 22px;
+}
