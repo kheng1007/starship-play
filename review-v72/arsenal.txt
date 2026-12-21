@@ -1,0 +1,10 @@
+PASS evolution [10, 10, 9574, 16]
+PASS pity, paid failure
+PASS exact-price purchase does not buy a route
+PASS break
+fighter [0.930361023687864, 35.7, [375, 375, 0]]
+bomber [0.8299482682870023, 41.480000000000004, [375, 375, 485, 0]]
+cruiser [0.7056789513610783, 51.68000000000001, [375, 375, 440, 400, 0]]
+lance [0.8412779327277359, 43.18, [555, 555, 375, 0]]
+siege [0.7220441430712418, 53.720000000000006, [475, 475, 375, 375, 0]]
+PASS fallback and public isolation

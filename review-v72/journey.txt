@@ -1,0 +1,16 @@
+extract
+[13.30000000000024, True, True, 0, 556.6700000000003, 0, 106]
+[1046, 25, 1046, 25, [4]]
+PASS extract
+interrupt
+[13.30000000000024, True, True, 0, 556.6700000000003, 0, 106]
+PASS interrupt
+loss
+[13.30000000000024, True, True, 0, 556.6700000000003, 0, 106]
+PASS loss
+grandfather
+PASS grandfather
+wealth
+PASS wealth
+desktop
+PASS desktop
