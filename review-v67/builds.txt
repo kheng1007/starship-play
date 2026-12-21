@@ -1,0 +1,72 @@
+fighter solo BARRAGE kite 8 13.4 EXTRACTED
+fighter solo BARRAGE circle 8.7 14 EXTRACTED
+fighter solo BASTION kite 0 10.7 SHIP LOST
+fighter solo BASTION circle 22.9 28.3 EXTRACTED
+fighter solo Ironwing kite 0 13.2 SHIP LOST
+fighter solo Ironwing circle 0 30.2 SHIP LOST
+fighter gate BARRAGE kite 13.9 19.2 EXTRACTED
+fighter gate BARRAGE circle 16.6 22 EXTRACTED
+fighter gate BASTION kite 0 18.7 SHIP LOST
+fighter gate BASTION circle 33.2 39.7 EXTRACTED
+fighter gate Ironwing kite 0 28.9 SHIP LOST
+fighter gate Ironwing circle 71.4 77 EXTRACTED · BOSS DEFEATED
+fighter escort BARRAGE kite 13.9 19.2 EXTRACTED
+fighter escort BARRAGE circle 13.8 19.1 EXTRACTED
+fighter escort BASTION kite 0 21.2 SHIP LOST
+fighter escort BASTION circle 38.8 44.1 EXTRACTED
+fighter escort Ironwing kite 0 31.1 SHIP LOST
+fighter escort Ironwing circle 75.3 81.1 EXTRACTED · BOSS DEFEATED
+fighter all BARRAGE kite 9.7 15.1 EXTRACTED
+fighter all BARRAGE circle 11.6 16.9 EXTRACTED
+fighter all BASTION kite 0 21.2 SHIP LOST
+fighter all BASTION circle 31.4 36.7 EXTRACTED
+fighter all Ironwing kite 0 29.1 SHIP LOST
+fighter all Ironwing circle 62.8 68.2 EXTRACTED · BOSS DEFEATED
+bomber solo BARRAGE kite 7 12.4 EXTRACTED
+bomber solo BARRAGE circle 6.5 11.9 EXTRACTED
+bomber solo BASTION kite 13.5 20.9 EXTRACTED
+bomber solo BASTION circle 13.8 19.1 EXTRACTED
+bomber solo Ironwing kite 0 18.6 SHIP LOST
+bomber solo Ironwing circle 0 23.5 SHIP LOST
+bomber gate BARRAGE kite 7.5 12.9 EXTRACTED
+bomber gate BARRAGE circle 7.5 12.9 EXTRACTED
+bomber gate BASTION kite 18.7 24 EXTRACTED
+bomber gate BASTION circle 16.2 21.6 EXTRACTED
+bomber gate Ironwing kite 0 29.1 SHIP LOST
+bomber gate Ironwing circle 38.8 44.4 EXTRACTED · BOSS DEFEATED
+bomber escort BARRAGE kite 7 12.4 EXTRACTED
+bomber escort BARRAGE circle 6.9 12.3 EXTRACTED
+bomber escort BASTION kite 14 19.3 EXTRACTED
+bomber escort BASTION circle 14.8 20.2 EXTRACTED
+bomber escort Ironwing kite 26.8 32.1 EXTRACTED · BOSS DEFEATED
+bomber escort Ironwing circle 34.9 40.2 EXTRACTED · BOSS DEFEATED
+bomber all BARRAGE kite 6.3 11.7 EXTRACTED
+bomber all BARRAGE circle 6.3 11.7 EXTRACTED
+bomber all BASTION kite 13.5 18.9 EXTRACTED
+bomber all BASTION circle 14.1 19.5 EXTRACTED
+bomber all Ironwing kite 23.1 28.4 EXTRACTED · BOSS DEFEATED
+bomber all Ironwing circle 28.8 34.1 EXTRACTED · BOSS DEFEATED
+cruiser solo BARRAGE kite 6 11.4 EXTRACTED
+cruiser solo BARRAGE circle 6 11.4 EXTRACTED
+cruiser solo BASTION kite 10.8 16.1 EXTRACTED
+cruiser solo BASTION circle 11 16.4 EXTRACTED
+cruiser solo Ironwing kite 0 15.4 SHIP LOST
+cruiser solo Ironwing circle 19 26 EXTRACTED · BOSS DEFEATED
+cruiser gate BARRAGE kite 6.1 11.5 EXTRACTED
+cruiser gate BARRAGE circle 6.1 11.5 EXTRACTED
+cruiser gate BASTION kite 11.1 16.5 EXTRACTED
+cruiser gate BASTION circle 11 16.4 EXTRACTED
+cruiser gate Ironwing kite 20 25.3 EXTRACTED · BOSS DEFEATED
+cruiser gate Ironwing circle 21.1 28.4 EXTRACTED · BOSS DEFEATED
+cruiser escort BARRAGE kite 5.9 11.3 EXTRACTED
+cruiser escort BARRAGE circle 5.9 11.3 EXTRACTED
+cruiser escort BASTION kite 10.2 15.6 EXTRACTED
+cruiser escort BASTION circle 10.2 15.6 EXTRACTED
+cruiser escort Ironwing kite 17.8 23.1 EXTRACTED · BOSS DEFEATED
+cruiser escort Ironwing circle 17.9 23.1 EXTRACTED · BOSS DEFEATED
+cruiser all BARRAGE kite 5.8 11.2 EXTRACTED
+cruiser all BARRAGE circle 5.8 11.2 EXTRACTED
+cruiser all BASTION kite 9.8 15.2 EXTRACTED
+cruiser all BASTION circle 9.7 15.1 EXTRACTED
+cruiser all Ironwing kite 16.8 22.1 EXTRACTED · BOSS DEFEATED
+cruiser all Ironwing circle 17 22.3 EXTRACTED · BOSS DEFEATED

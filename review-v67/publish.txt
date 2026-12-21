@@ -1,0 +1,6 @@
+Unchanged entry https://kheng1007.github.io/starship-play/ 200
+Unchanged entry https://kheng1007.github.io/starship-play/play-v65-art/ 200
+Unchanged entry https://kheng1007.github.io/starship-play/play-v66/ 200
+Fresh context, navigation through ready check (ms), requests, content bytes [1263, 32, 2011200]
+Fresh context, navigation through ready check (ms), requests, content bytes [1969, 32, 2011200]
+Fresh context, navigation through ready check (ms), requests, content bytes [1600, 32, 2011200]
