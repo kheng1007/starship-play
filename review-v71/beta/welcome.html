@@ -1,0 +1,19 @@
+<dialog id="brief">
+ <div class="kicker">STARSHIP EVOLUTION &nbsp; / &nbsp; PUBLIC BETA</div>
+ <h2>FIRST FLIGHT</h2>
+ <div class="lessons">
+ <section><b>01 &nbsp; STEER</b><p>Drag the left stick or use WASD. Weapons fire automatically. Fly over loot to collect it.</p></section>
+ <section><b>02 &nbsp; EVADE</b><p>Move off red lines. Hold the open sky or Space for a 4s boost. Recharge takes 10s, plus 3s if empty.</p></section>
+ <section><b>03 &nbsp; EXTRACT</b><p>Tap the radar to track a boss. Tap Extract and protect your hull for 5s to bank everything. Upgrade at port.</p></section>
+ </div>
+ <button class="gold" id="toPort">ENTER STARPORT &nbsp; ❯</button>
+</dialog>
+<dialog id="feedback">
+ <div class="kicker">PUBLIC BETA &nbsp; / &nbsp; OPTIONAL</div>
+ <h2>FLIGHT NOTES</h2>
+ <p>Share a note with the friend who invited you. Leave out personal details. Nothing is sent automatically.</p>
+ <textarea id="note" aria-label="Feedback" maxlength="480" rows="3" placeholder="How did steering and combat feel?"></textarea>
+ <div role="status" id="confirmCopy"></div>
+ <button id="backNotes">BACK</button><button id="copy">COPY</button><button id="share" class="gold">SHARE</button>
+</dialog>
+<script src="welcome.js"></script>

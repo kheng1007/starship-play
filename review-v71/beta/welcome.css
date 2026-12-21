@@ -1,0 +1,13 @@
+#brief {width:min(94vw,740px);padding:4vh 3vw;background:linear-gradient(115deg,#061725fd 25%,#061725bd),url(art/ice.webp) center/cover;text-align:left}
+.lessons {display:grid;grid-template-columns:repeat(3,1fr);gap:2.7vw;margin:3vh 0 1vh}
+.lessons section{border-top:1px solid #65c8d2aa;padding-top:2.5vh}
+.lessons b{color:var(--ice);letter-spacing:1px}
+.lessons p,#feedback p{font-size:clamp(13px,1.58vw,16px);line-height:1.42;color:#e1eff8}
+#sound,#feedback,#brief{max-height:94dvh;touch-action:pan-y;overflow:auto}
+#feedback textarea {font:16px Arial;width:100%;resize:none;background:#04141d;border:1px solid #5aa6b1;color:white;border-radius:4px;padding:9px;touch-action:auto;user-select:text;-webkit-user-select:text}
+#confirmCopy {min-height:1.4em;color:var(--ice)}
+#sound button,#feedback button {padding:0 12px;margin:4px}
+#sound {padding:3vh 3vw}
+#sound h2{font-size:22px}
+#notes,#how{color:var(--ice)}
+@media(orientation:portrait){.lessons{display:block}}
