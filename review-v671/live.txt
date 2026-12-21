@@ -1,0 +1,2 @@
+normal 240 frames in 9.33 sec ['fighter', 8.153000000000043, 100, []]
+?ads=test&demo=10 227 frames in 8.88 sec ['bomber', 8.069600000000037, 585, [2]]

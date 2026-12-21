@@ -1,0 +1,2 @@
+PASS gates, kill vs extraction, exact cost, repeat presses, pauses, lock, no auto restart, currency and feedback 932 1
+PASS gates, kill vs extraction, exact cost, repeat presses, pauses, lock, no auto restart, currency and feedback 667 2
