@@ -238,7 +238,7 @@ function inspect(i) {
           )
           .join("") +
         "</div>"
-      : '<div class="hazard">' + glyph("target") + s.risk + "</div>");
+      : '<div class="hazard">' + glyph("target") + (!i && yardOpen() ? "Sector 02 open · Free travel" : s.risk) + "</div>");
 }
 function openAtlas() {
   if (!docked() || document.querySelector("dialog[open]")) return;

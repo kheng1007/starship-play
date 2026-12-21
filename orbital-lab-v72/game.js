@@ -15,6 +15,7 @@ const assetData = Object.fromEntries(
     "plume",
   ].map((n) => [n, "art/" + n + ".webp"]),
 );
+assetData.orbit = "art/globe0.webp";
 assetData.galactic = "art/galactic.webp";
 assetData.space = "art/reach.webp";
 for(const id of ["ice","shipyard","ice0","ice1","ice2","ice3","ice4","ice5"])assetData[id]="art/"+id+".webp";
@@ -408,7 +409,7 @@ function update(dt) {
   px = clamp(px + vx * dt, -WORLD.x, WORLD.x);
   py = clamp(py + vy * dt, -WORLD.y, WORLD.y);
   trackView(dt);
-  if(t>haulUntil&&!$("haul").hidden)$("haul").hidden=true;
+  if(haulUntil && t>haulUntil){ $("haul").hidden=true; haulUntil=0; }
   updateDrive(dt);
   if (shieldDelay > 0 && shieldDelay <= dt && shield < shieldMax[kind]) {
     chargeAt = t;
@@ -470,7 +471,8 @@ function update(dt) {
     if (e.boss) e.aggro = true;
     if ((e.boss || e.mini) && e.aggro && !announced.has(e)) {
       announced.add(e);
-      arrival = e.boss ? null : { name: e.name, at: t };
+      if(e.boss || !boss?.aggro)navIndex=(e.mini||4)-1;
+      if(!lowMotion.matches)$("huntStatus").parentNode.animate([{filter:"brightness(1.7)"},{filter:"none"}],350);
       playSfx("contact");
     }
     e.a = (e.telegraph ? e.aim : a) + Math.PI / 2;
@@ -858,11 +860,11 @@ function draw() {
       if ((quality===2||fx.length>90) && f.age > 0.34) continue;
       c.globalAlpha = Math.max(0, 1 - f.age / 0.65);
       c.fillStyle = "#ffd8a0";
-      c.strokeStyle = "#ffc37d";
+      c.strokeStyle = f.age<.09?"#fff4c9":f.age<.27?"#ffaf67":"#c75730";
       c.lineWidth = Math.max(0.8, f.s * 0.5);
       c.beginPath();
       c.moveTo(f.x, f.y);
-      c.lineTo(f.x - f.vx * 0.028, f.y - f.vy * 0.028);
+      c.lineTo(f.x - f.vx * (.016+.043*f.s/3), f.y - f.vy * (.016+.043*f.s/3));
       c.stroke();
       c.globalAlpha = 1;
     } else if (f.kind === "boom") {
@@ -910,7 +912,6 @@ function draw() {
   c.save();
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   depthField(true);
-  if(arrival && !boss?.aggro)drawContact();
   c.restore();
   drawShots(true, detail);
   c.restore();
@@ -1193,7 +1194,7 @@ function weaponTile(it, click, active) {
   im.style.transform =
     it.type === "shield"
       ? "scale(1.18)"
-      : "translateY(3px) rotate(-90deg) scale(1.64)";
+      : "translateY(3px) rotate(-90deg) scale("+(it.type==="gun" ? 2.14-Rules.visual(it.lv)*.26 : 1.66)+")";
   b.append(im);
   let n = document.createElement("span");
   n.className = "tileName";
@@ -1262,7 +1263,7 @@ function refreshHangar() {
   $("powerReadout").textContent =
     "POWER " + power + " · HULL L" + profile.hull[kind];
   let hu = $("hullUpgrade");
-  hu.textContent = offer(-1) ? "HULL  ↑  L" + offer(-1).target : "MAX HULL";
+  hu.textContent = offer(-1) ? "HULL   /   L" + offer(-1).target : "MAX HULL";
   hu.disabled = !offer(-1);
   updateModels();
   for (let page of ["fleet", "equip"]) {
@@ -1316,8 +1317,8 @@ const KEPLER = [
   },
 ];
 const sectors=[
- {title:"KEPLER REACH",hunter:"IRONWING",mini:KEPLER,normal:BALANCE.normal,elite:BALANCE.elite,bossGold:Rules.bossGold,bounties:Rules.bounties,bossHP:Rules.bossHP,x:1660,y:-1190,ship:"AEGIS",rating:150,risk:"Mining belt · Watch for snipers."},
- {...Rules.ice,title:"FARADAY YARD",hunter:"NEMESIS",x:-1910,y:1360,ship:"RAPTOR / VANGUARD",rating:950,risk:"Flanking patrols · Paired snipers.",
+ {title:"KEPLER REACH",hunter:"IRONWING",mini:KEPLER,normal:BALANCE.normal,elite:BALANCE.elite,bossGold:Rules.bossGold,bounties:Rules.bounties,bossHP:Rules.bossHP,x:1660,y:-1190,ship:"AEGIS",rating:150,risk:"Defeat IRONWING to open Sector 02."},
+ {...Rules.ice,title:"FARADAY YARD",hunter:"NEMESIS",x:-1910,y:1360,ship:"ANY SHIP",rating:950,risk:"Flanking patrols · Paired snipers.",
  mini:[["SHEAR",720,-430,116,178,175,21],["HELIX",-860,-890,146,90,240,31],["TALON",1490,980,176,78,260,48]].map(([name,x,y,s,speed,hold,damage],i)=>({name,x,y,s,speed,hold,damage,hp:Rules.ice.bossHP[i],xp:[240,480,830][i]}))}
 ]
 function resetSector() {
@@ -1397,9 +1398,9 @@ function updateLoot(dt) {
         t > toastUntil
       ) {
         run.pickupTip = true;
-        say("EXTRACT TO BANK YOUR CARGO");
+        say("EXTRACT  /  PROTECT HULL FOR 5s");
       }
-      if (o.cores && !(run.newRoute && t < toastUntil)) {
+      if (o.cores && t>=toastUntil) {
         say("SALVAGE");
         $("toast").innerHTML = price("+" + o.coins, "+" + o.cores);
       }
@@ -1471,14 +1472,16 @@ function updateHuntHUD() {
   readout("flightTime",fmtTime(run.elapsed));
   readout("huntDetail",extractLeft>0?"JUMP CHARGING "+extractLeft.toFixed(1)+"s":
     focus?focus.telegraph?"INCOMING  /  EVADE":focus.mini?"ELITE  /  "+zone().title:
-    focus.hp<focus.max*.48?"OVERDRIVE":"PURSUIT  /  "+Math.round(bossSpeed(run.elapsed)/ships.fighter.speed*100)+"% SPEED":
+    focus.hp<focus.max*(profile.sector?.52:.48)?"OVERDRIVE":"PURSUIT  /  "+Math.round(bossSpeed(run.elapsed)/ships.fighter.speed*100)+"% SPEED":
     run.bossKilled?"EXPLORE OR EXTRACT":"HUNT IN "+fmtTime(Math.max(0,180-run.elapsed))+" · MINI "+run.miniKills+"/3");
   const bar=$("bossBar");
-  bar.hidden=!focus;
+  if(bar.hidden===!!focus)bar.hidden=!focus;
   if(focus){
     const percent=Math.ceil(100*focus.hp/focus.max);
-    bar.firstElementChild.textContent=percent+"%";
-    $("bossHp").style.width=percent+"%";
+    if(bar.firstElementChild.textContent!==percent+"%"){
+      bar.firstElementChild.textContent=percent+"%";
+      $("bossHp").style.width=percent+"%";
+    }
   }
 }
 function renderWeaponHud() {
@@ -1616,7 +1619,6 @@ function launchSortie() {
   renderWeaponHud();
   $("toast").style.opacity = 0;
   toastUntil = 0;
-  arrival = null;
   killAura = null;
   pickup = null;
   chargeAt = -10;
@@ -1749,6 +1751,13 @@ function drawParallax() {
     let x = (((p.x * W - camX * p.k) % W) + W) % W,
       y = (((p.y * H - camY * p.k) % H) + H) % H;
     c.globalAlpha = 0.15 + 0.19 * (p.r + 0.25 * Math.sin(t * 0.7 + p.x * 13));
+    if (thrust>.15 && !lowMotion.matches && p.r>.9) {
+      c.strokeStyle="#abdcff";
+      c.lineWidth=p.r*.78;
+      c.beginPath();c.moveTo(x,y);
+      c.lineTo(x-vx*.042*thrust*p.r,y-vy*.042*thrust*p.r*VIEW_Y);
+      c.stroke();continue;
+    }
     c.fillStyle = "#c8dfff";
     c.beginPath();
     c.arc(x, y, p.r, 0, TAU);
@@ -1858,8 +1867,7 @@ function drawFlightEdge() {
 }
 const announced = new WeakSet(),
   stamps = new Map();
-let arrival = null,
-  pickup = null,
+let pickup = null,
   chargeAt = -10,
   masterGain,
   volume = 75;
@@ -1954,7 +1962,7 @@ function drawShots(hostile, detail = worldCtx) {
   for (let b of bullets) {
     if (
       !!b.enemy !== hostile ||
-      Math.abs(b.x - camX) > W / (2 * Z) + 110 ||
+      Math.abs(b.x - camX) > W / (2 * worldZoom()) + 110 ||
       Math.abs(b.y - camY) > H / Z + 60
     )
       continue;
@@ -2108,32 +2116,6 @@ function drawShield3D(st, c) {
   }
   c.restore();
 }
-function drawContact() {
-  if (!arrival || t - arrival.at > 2 || t < toastUntil) return;
-  const age = t - arrival.at;
-  c.save();
-  c.globalAlpha = Math.min(1, age * 8, (2 - age) * 3);
-  c.fillStyle = skin(c, -142, 0, 142, 0, [
-    "#500e0900",
-    "#511c18db",
-    "#1c100df2",
-    "#551914cc",
-    "#500e0900",
-  ]);
-  c.translate(0, H * 0.027);
-
-  c.translate(W * 0.5, H * 0.29);
-  c.fillRect(-142, -12, 284, 24);
-  c.fillStyle = "#fb996e";
-  c.fillRect(-103, -13, 206 * Math.min(1, age * 3), 1);
-  c.fillRect(103, 12, -206 * Math.min(1, age * 3), 1);
-  c.textAlign = "center";
-  c.font = "bold 15px system-ui";
-  c.fillStyle = "#ffb697";
-  c.fillText("CONTACT   /   " + arrival.name, 0, 4);
-  c.restore();
-}
-
 let sfxOn = true;
 try {
   sfxOn = priorSetting("starship.sfx.v72") !== "off";

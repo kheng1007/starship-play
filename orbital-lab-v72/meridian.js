@@ -41,7 +41,8 @@ function drawStratum() {
       ctx.translate(1440, 0);
       ctx.scale(-1, 1);
     }
-    ctx.drawImage(imgs.galactic, 0, -85, 1440, 960);
+    ctx.filter = "brightness(1.65) saturate(1.38)";
+    ctx.drawImage(imgs.galactic, 0, -168, 1440, 960);
     ctx.restore();
     ctx.globalCompositeOperation = "destination-in";
     const fall = ctx.createLinearGradient(0, 0, 0, 810);
@@ -51,12 +52,22 @@ function drawStratum() {
     fall.addColorStop(1, "#fff0");
     ctx.fillStyle = fall;
     ctx.fillRect(0, 0, 1440, 810);
+    if (!ice) {
+      // Reuse the globe on the chart. Match the sun at the western limb.
+      ctx.globalCompositeOperation = "source-over";
+      ctx.save();
+      ctx.translate(458, 260);
+      ctx.rotate(0.31);
+      ctx.globalAlpha = 0.78;
+      ctx.drawImage(imgs.orbit, -75, -75, 150, 150);
+      ctx.restore();
+    }
     skyDust = { plate, ice };
   }
   const w = Math.max(W * 1.19, H * 2.09),
     h = (w * 9) / 16;
   c.save();
-  c.globalAlpha = ice ? 0.39 : 0.55;
+  c.globalAlpha = ice ? 0.46 : 0.67;
   c.drawImage(
     skyDust.plate,
     (W - w) * 0.5 - camX * 0.015,
@@ -135,7 +146,7 @@ function hostileArt(id) {
   g.globalCompositeOperation = "source-atop";
   g.fillStyle = skin(g, 0, 0, w, h, [
     "#ffd6a580",
-    "#be594525",
+    id === "enemy" ? "#f571383e" : "#be59451a",
     "#050c1b23",
     "#6ea9d253",
   ]);
@@ -207,6 +218,8 @@ function breakShield(ctx, r) {
 }
 function displayLoot(o) {
   const pill = $("haul");
+  // Keep a rare recovery visible when small pickups arrive on the same frame.
+  if (!o.cores && t < haulUntil && pill.classList.contains("rare")) return;
   pill.textContent =
     "+" + o.coins + " GOLD" + (o.cores ? "   /   +" + o.cores + " CORE" : "");
   pill.classList.toggle("rare", !!o.cores);

@@ -1,61 +1,301 @@
 /* Meridian / brushed gunmetal, cadmium for ignition, polar blue for navigation */
-.heroShip:after{
- content:""; position:absolute; inset:64% 8% -3%;
- background:url(art/berth.svg) center/100% 100% no-repeat;
- opacity:.82
+.heroShip:after {
+  content: "";
+  position: absolute;
+  inset: 64% 8% -3%;
+  background: url(art/berth.svg) center/100% 100% no-repeat;
+  opacity: 0.82;
 }
-#model{z-index:1;filter:drop-shadow(0 13px 7px #010812bd) contrast(1.06)}
-.stage .identity,.stage .telemetry{z-index:2}
-#heroName{letter-spacing:.045em;text-shadow:0 2px 1px #51718a,0 4px 15px #020913}
-#powerReadout{font-variant-numeric:tabular-nums;letter-spacing:.06em}
-#viewForms,#sectorBtn{background-image:linear-gradient(102deg,#10505c66,#0b1d2b33)}
-#viewForms{border-left:2px solid var(--ice)}
-#sectorBtn.pass{box-shadow:inset 2px 0 #ffda89;color:#ffda89}
-.shipChoice,.weaponTile,.resultCard{
- background:linear-gradient(119deg,#34516a45,#15283722 37%,#040d17a6),#0b1927;
- border:1px solid #47627999;box-shadow:inset 0 1px #fff1,0 2px 4px #01081170
+#model {
+  z-index: 1;
+  filter: drop-shadow(0 13px 7px #010812bd) contrast(1.06);
 }
-.shipChoice{position:relative;overflow:hidden;border-left:3px solid #516276}
-.shipChoice>img{filter:drop-shadow(0 3px 3px #000);object-fit:contain}
-.shipChoice.selected,.weaponTile.active{
- border-color:var(--ice);color:white;
- background:linear-gradient(112deg,#185061,#10333e 48%,#0a1b29 49%,#153142);
- box-shadow:inset 0 1px #c1fffa6e,inset 0 -1px #74ffdc45
+.stage .identity,
+.stage .telemetry {
+  z-index: 2;
 }
-.shipChoice.selected{border-left:4px solid var(--ice)}
-.shipChoice.isLocked em{color:#ffdd99}
-.shipChoice.isLocked >img{opacity:.88}
-.shipChoice .symbol{opacity:.86}
-.weaponTile.active{border-color:var(--q);background:linear-gradient(128deg,var(--qbg),#101927),#12212d;box-shadow:inset 0 -2px var(--q)}
-#close,.commit:enabled,#plot:enabled,#resultPanel .resultCard button:enabled{
- color:#211406;
- background:linear-gradient(117deg,transparent 63%,#fff2 63.2% 65%,transparent 65.2% 66%,#fff2 66.2% 67%,transparent 67.2%),
- linear-gradient(172deg,#ffedb6,#ffc665 66%,#e39a3a);
- box-shadow:inset 0 2px #fffae1,inset 0 -3px #ac5a14,inset 0 -4px #ffd88e
+#heroName {
+  letter-spacing: 0.045em;
+  text-shadow:
+    0 2px 1px #51718a,
+    0 4px 15px #020913;
 }
-button:enabled:active:not(.waypoint){filter:brightness(1.28);box-shadow:inset 0 0 12px #07112399}
-button:focus-visible{outline:2px solid #f7db95;outline-offset:-3px}
-@media(hover:hover){button:enabled:hover{filter:brightness(1.15)}}
-.compare .grade{color:#ffe0ae;letter-spacing:.06em}
-.bill,.compare,.odds,.resultGrid{font-variant-numeric:tabular-nums}
-.resultCard .resultGrid{background:linear-gradient(105deg,#0e2e42,#18455357,#14273e2e);border-top:1px solid #51808b80}
-.victory .resultCard{border-color:#e8b864;background:linear-gradient(118deg,#243246,#091420 52%,#66532d44),#061529}
-#routeReward{font-size:clamp(11px,1.5vw,16px);font-weight:bold;letter-spacing:.1em;color:#ffe5a1;border-left:3px solid #febe69;background:linear-gradient(95deg,#a56e243f,transparent);padding:.6vh 1vw;margin-top:.4vh}
-.hunt{width:clamp(184px,26vw,288px);top:var(--t);padding:6px 9px;
- background:linear-gradient(180deg,#06121df5,#061623bd 65%,#08151a66);
- border-top:2px solid #97e9e3;
- clip-path:polygon(0 0,100% 0,96% 86%,88% 100%,12% 100%,4% 86%)}
-.hunt.danger{display:grid;grid-template-columns:1fr auto;align-items:center;
- padding:5px 14px 7px;border-color:#ff8a68;background:linear-gradient(#321b1aee,#100f1de8)}
-.hunt.danger #huntStatus{text-align:left;font-size:clamp(10px,1.36vw,14px);letter-spacing:.1em}
-.hunt.danger #flightTime{font-size:13px;margin:0}
-.hunt.danger #huntDetail{grid-row:3;grid-column:1/-1;margin:0;font-size:10px}
-#bossBar:not([hidden]){grid-column:1/-1;display:flex;align-items:center;gap:7px;margin:2px 0;color:#ffd6ae}
-#bossBar span{order:1;font:bold 10px Arial}
-#bossBar div{position:relative;flex:1;height:6px;margin:0}
-#bossHp{background:linear-gradient(90deg,#de4b49,#ffb277);box-shadow:0 0 5px #ff653152}
-#bossBar div:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#0e0b16ae calc(10% - 1px) 10%)}
-#haul{position:absolute;left:calc(var(--l) + 16px);top:calc(var(--t) + 102px);color:#ffdb92;font:bold 12px Arial;padding:4px 7px;background:linear-gradient(102deg,#030d18ea,#02112199);border-left:2px solid;pointer-events:none}
-#haul.rare{color:#99f6ff}
-@media(max-height:385px){#haul{top:calc(var(--t) + 91px)}.hunt:not(.danger) #flightTime{font-size:16px}}
-@media(prefers-reduced-motion:reduce){#model:not([hidden]),.resultCard{animation:none}}
+#powerReadout {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+#viewForms,
+#sectorBtn {
+  background-image: linear-gradient(102deg, #10505c66, #0b1d2b33);
+}
+#viewForms {
+  border-left: 2px solid var(--ice);
+}
+#sectorBtn.pass {
+  box-shadow: inset 2px 0 #ffda89;
+  color: #ffda89;
+}
+.shipChoice,
+.weaponTile,
+.resultCard {
+  background:
+    linear-gradient(119deg, #34516a45, #15283722 37%, #040d17a6), #0b1927;
+  border: 1px solid #47627999;
+  box-shadow:
+    inset 0 1px #fff1,
+    0 2px 4px #01081170;
+}
+.shipChoice {
+  position: relative;
+  overflow: hidden;
+  border-left: 3px solid #516276;
+}
+.shipChoice > img {
+  filter: drop-shadow(0 3px 3px #000);
+  object-fit: contain;
+}
+.shipChoice.selected,
+.weaponTile.active {
+  border-color: var(--ice);
+  color: white;
+  background: linear-gradient(
+    112deg,
+    #185061,
+    #10333e 48%,
+    #0a1b29 49%,
+    #153142
+  );
+  box-shadow:
+    inset 0 1px #c1fffa6e,
+    inset 0 -1px #74ffdc45;
+}
+.shipChoice.selected {
+  border-left: 4px solid var(--ice);
+}
+.shipChoice.isLocked em {
+  color: #ffdd99;
+}
+.shipChoice.isLocked > img {
+  opacity: 0.88;
+}
+.shipChoice .symbol {
+  opacity: 0.86;
+}
+.weaponTile.active {
+  border-color: var(--q);
+  background: linear-gradient(128deg, var(--qbg), #101927), #12212d;
+  box-shadow: inset 0 -2px var(--q);
+}
+#close,
+.commit:enabled,
+#plot:enabled,
+#resultPanel .resultCard button:enabled {
+  color: #211406;
+  background:
+    linear-gradient(
+      117deg,
+      transparent 63%,
+      #fff2 63.2% 65%,
+      transparent 65.2% 66%,
+      #fff2 66.2% 67%,
+      transparent 67.2%
+    ),
+    linear-gradient(172deg, #ffedb6, #ffc665 66%, #e39a3a);
+  box-shadow:
+    inset 0 2px #fffae1,
+    inset 0 -3px #ac5a14,
+    inset 0 -4px #ffd88e;
+}
+button:enabled:active:not(.waypoint) {
+  filter: brightness(1.28);
+  box-shadow: inset 0 0 12px #07112399;
+}
+button:focus-visible {
+  outline: 2px solid #f7db95;
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  button:enabled:hover {
+    filter: brightness(1.15);
+  }
+}
+.compare .grade {
+  color: #ffe0ae;
+  letter-spacing: 0.06em;
+}
+.bill,
+.compare,
+.odds,
+.resultGrid {
+  font-variant-numeric: tabular-nums;
+}
+.resultCard .resultGrid {
+  background: linear-gradient(105deg, #0e2e42, #18455357, #14273e2e);
+  border-top: 1px solid #51808b80;
+}
+.victory .resultCard {
+  border-color: #e8b864;
+  background: linear-gradient(118deg, #243246, #091420 52%, #66532d44), #061529;
+}
+#routeReward {
+  font-size: clamp(11px, 1.5vw, 16px);
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  color: #ffe5a1;
+  border-left: 3px solid #febe69;
+  background: linear-gradient(95deg, #a56e243f, transparent);
+  padding: 0.6vh 1vw;
+  margin-top: 0.4vh;
+}
+.hunt {
+  width: clamp(184px, 26vw, 288px);
+  top: var(--t);
+  padding: 6px 9px;
+  background: linear-gradient(180deg, #06121df5, #061623bd 65%, #08151a66);
+  border-top: 2px solid #97e9e3;
+  clip-path: polygon(0 0, 100% 0, 96% 86%, 88% 100%, 12% 100%, 4% 86%);
+}
+.hunt.danger {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 5px 14px 7px;
+  border-color: #ff8a68;
+  background: linear-gradient(#321b1aee, #100f1de8);
+}
+.hunt.danger #huntStatus {
+  text-align: left;
+  font-size: clamp(10px, 1.36vw, 14px);
+  letter-spacing: 0.1em;
+}
+.hunt.danger #flightTime {
+  font-size: 13px;
+  margin: 0;
+}
+.hunt.danger #huntDetail {
+  grid-row: 3;
+  grid-column: 1/-1;
+  margin: 0;
+  font-size: 10px;
+}
+#bossBar:not([hidden]) {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 0;
+  color: #ffd6ae;
+}
+#bossBar span {
+  order: 1;
+  font: bold 10px Arial;
+}
+#bossBar div {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  margin: 0;
+}
+#bossHp {
+  background: linear-gradient(90deg, #de4b49, #ffb277);
+  box-shadow: 0 0 5px #ff653152;
+}
+#bossBar div:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(10% - 1px),
+    #0e0b16ae calc(10% - 1px) 10%
+  );
+}
+#haul {
+  position: absolute;
+  left: calc(var(--l) + 16px);
+  top: calc(var(--t) + 102px);
+  color: #ffdb92;
+  font: bold 12px Arial;
+  padding: 4px 7px;
+  background: linear-gradient(102deg, #030d18ea, #02112199);
+  border-left: 2px solid;
+  pointer-events: none;
+}
+#haul.rare {
+  color: #99f6ff;
+}
+@media (max-height: 385px) {
+  #haul {
+    top: calc(var(--t) + 91px);
+  }
+  .hunt:not(.danger) #flightTime {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #model:not([hidden]),
+  .resultCard {
+    animation: none;
+  }
+}
+.readiness {
+  position: relative;
+  height: 3px;
+  margin: 3px 0 0;
+  background: linear-gradient(
+    90deg,
+    #7ce9d5 var(--level),
+    #3a4e5c var(--level)
+  );
+  mask-image: repeating-linear-gradient(
+    90deg,
+    #000 0 calc(5% - 2px),
+    transparent calc(5% - 2px) 5%
+  );
+}
+.readiness:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 45%,
+    #edb369 45% 50%,
+    transparent 50% 95%,
+    #edb369 95%
+  );
+}
+.compare .grade {
+  background: #75e4cd15;
+  color: #89ffe3;
+  padding: 2px 4px;
+}
+.weaponTile {
+  background-image:
+    radial-gradient(ellipse at 50% 28%, #25415a75 12%, #00112700 72%),
+    linear-gradient(105deg, #ffffff09, #071523cc);
+}
+.weaponTile img {
+  filter: drop-shadow(0 1px 1px #000a);
+}
+@media (min-height: 520px) {
+  #itemDetail {
+    padding: 2vh 3%;
+    background: linear-gradient(146deg, #10253a, #0a121b33);
+    border-top: 1px solid #375370;
+  }
+  .itemDetail .compare {
+    padding-top: 1vh;
+  }
+  .armory .itemDetail .choices {
+    margin-top: 2vh;
+  }
+}
+@media (max-height: 380px) {
+  .itemDetail small {
+    font-size: 10px;
+  }
+  .itemDetail .bill {
+    margin-bottom: 2px;
+  }
+}

@@ -114,7 +114,7 @@ function depthField(front) {
     const alpha = front
       ? clamp((edge - 0.68) * 1.6, 0, 0.84)
       : station
-        ? 0.7
+        ? 0.51
         : clamp(1 / d, 0.22, 0.7);
     if (alpha <= 0.01) continue;
     c.save();
@@ -124,7 +124,7 @@ function depthField(front) {
     } else if (station) {
       const tilt = clamp(0.51 + (y / H) * 0.25, 0.32, 0.76);
       const turn = obj.a + t * 0.047;
-      c.globalAlpha = 0.74;
+      c.globalAlpha = alpha;
       orbitalRim(size, tilt, turn, false);
 
       c.save();
@@ -304,7 +304,7 @@ function drawHostile(e) {
   c.globalAlpha = 1;
   c.drawImage(sheet,-s/2,-h/2,s,h);
   if(e.hit){
-    c.globalAlpha=.30*(e.hit/.14)**3;
+    c.globalAlpha=((e.boss || e.mini) ? .135 : .29)*(e.hit/.14)**3;
     c.drawImage(mask,-s/2,-h/2,s,h);
     c.globalAlpha=1;
   }

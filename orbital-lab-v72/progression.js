@@ -144,8 +144,6 @@ function offer(i) {
   return track && Rules.quote(tierIndex[kind], i === -1, track.lv, track.miss);
 }
 const stage = (lv) => ["BASE", "EVOLVED", "FINAL"][Rules.visual(lv)];
-const grade = (lv) =>
-  ["BASIC", "EVOLUTION", "ADVANCED", "ULTIMATE"][Math.floor((lv - 1) / 5)];
 function writeUpgrade(i, boost, random = Math.random) {
   if (!docked() || !Number.isInteger(i) || pendingAd) return false;
   const q = offer(i);
@@ -249,6 +247,7 @@ function upgradeInfo(i, root) {
     root.innerHTML += "<p>" + value(track) + " · MAX LEVEL</p>";
     return;
   }
+  const gain = Math.round(100*(parseFloat(value({...track,lv:q.target}))/parseFloat(value(track))-1));
   const affordable = profile.coins >= q.gold && profile.cores >= q.cores;
   root.innerHTML +=
     '<div class="compare">' +
@@ -256,15 +255,17 @@ function upgradeInfo(i, root) {
     ' <span class="rise">→ ' +
     value({ ...track, lv: q.target }) +
     '</span><span class="grade">' +
-    grade(q.target) + '</span>' +
+    "+" + gain + "%</span>" +
     "</div>" +
+    '<div class="readiness" aria-hidden="true" style="--level:'+track.lv*5+'%"></div>' +
     '<div class="bill"><strong>COST</strong>' +
     price(q.gold, q.cores) +
     "</div>" +
     '<div class="odds"><span>SUCCESS</span><i style="--chance:'+q.normal+'%"></i><b>'+q.normal+'%</b></div>' +
     "<small>" +
     (q.normal === 100
-      ? "Guaranteed · Next form at L" + (track.lv < 10 ? 10 : 20) + ""
+      ? q.cores>profile.cores ? "Star Cores drop from bosses · Tap radar to track" :
+        q.target===10 ? "Guaranteed · Unlock evolved form" : "Guaranteed · Next form at L"+(track.lv<10?10:20)
       : track.miss+" misses · +5 pp per miss. Cost spent, level kept.") +
     "</small>" +
     '<div class="choices"><button class="commit">UPGRADE · L' +
