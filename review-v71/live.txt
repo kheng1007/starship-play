@@ -1,0 +1,2 @@
+normal 250 frames in 15.35 sec ['fighter', 2.9130999999999974, 100, [], False]
+?ads=test&demo=10 203 frames in 11.27 sec ['lance', 2.803300000000002, 748, [], False]

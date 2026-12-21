@@ -1,0 +1,6 @@
+PASS 667 1 future/locked/partial/open/conquered, cancel, rollback, confirm, double tap, reload, keyboard, radar, pause
+PASS 667 2 future/locked/partial/open/conquered, cancel, rollback, confirm, double tap, reload, keyboard, radar, pause
+PASS 667 3 future/locked/partial/open/conquered, cancel, rollback, confirm, double tap, reload, keyboard, radar, pause
+PASS 932 1 future/locked/partial/open/conquered, cancel, rollback, confirm, double tap, reload, keyboard, radar, pause
+PASS 932 2 future/locked/partial/open/conquered, cancel, rollback, confirm, double tap, reload, keyboard, radar, pause
+PASS 932 3 future/locked/partial/open/conquered, cancel, rollback, confirm, double tap, reload, keyboard, radar, pause

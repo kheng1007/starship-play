@@ -1,0 +1,6 @@
+PASS  starship.evolution.v70 starship.evolution.v71 profile + audio, write priority, initial storage unchanged
+PASS ?ads=test&demo=10 starship.evolution.v70.sim10 starship.evolution.v71.sim10 profile + audio, write priority, initial storage unchanged
+PASS ?ads=test&demo=20 starship.evolution.v70.sim20 starship.evolution.v71.sim20 profile + audio, write priority, initial storage unchanged
+PASS beta starship.evolution.beta70 starship.evolution.beta71 profile + audio, write priority, initial storage unchanged
+PASS backup starship.evolution.v70 starship.evolution.v71 profile + audio, write priority, initial storage unchanged
+PASS beta ignores dev saves, demo and ad parameters
