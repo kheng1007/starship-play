@@ -1859,6 +1859,41 @@ try {
   if (!Number.isFinite(volume)) volume = 75;
 } catch {}
 $("settings").onclick = () => $("sound").showModal();
+/* Explicit, local-only progress reset. Never remove legacy or demo saves. */
+if (!sandboxAds) {
+  const resetButton = document.createElement("button");
+  resetButton.type = "button";
+  resetButton.id = "resetProgress";
+  resetButton.textContent = "RESET PROGRESS";
+  resetButton.style.color = "#ff9b88";
+  $("sound").insertBefore(resetButton, $("saveStatus"));
+  resetButton.onclick = () => {
+    if (inSortie || !window.confirm("Reset V6.7.1 progress? All ships, upgrades, Gold, Core, XP and records will be reset. This cannot be undone. Other versions and audio settings are not affected.")) return;
+    const next = freshProfile();
+    next.coins = 0;
+    let previousBackup = null, backupWritten = false;
+    try {
+      if (!validProfile(next)) throw Error("Invalid reset profile");
+      const raw = JSON.stringify(next);
+      previousBackup = localStorage.getItem(BACKUP);
+      localStorage.setItem(BACKUP, raw);
+      backupWritten = true;
+      localStorage.setItem(SAVE_KEY, raw);
+    } catch (e) {
+      if (backupWritten) {
+        try {
+          if (previousBackup === null) localStorage.removeItem(BACKUP);
+          else localStorage.setItem(BACKUP, previousBackup);
+        } catch {}
+      }
+      $("saveStatus").textContent = "RESET FAILED · CHECK STORAGE";
+      return;
+    }
+    profile = next;
+    location.reload();
+  };
+}
+
 function syncGain() {
   if (masterGain)
     masterGain.gain.setTargetAtTime(
