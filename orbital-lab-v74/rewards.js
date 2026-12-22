@@ -48,17 +48,19 @@ function requestReward(placement) {
       try {
         cleanup?.();
       } catch {}
-      if (started) syncGain();
+
       if ($("testAd").open) $("testAd").close();
       if (!sandboxAds) nextOffer = Date.now() + (ok ? 90000 : 20000);
       queueMicrotask(() => {
         pendingAd = false;
+        if (started) syncGain();
         resolve(ok === true);
       });
     }
     const fail = () => finish(false);
     try {
       if (sandboxAds) {
+        mute();
         const dlg = $("testAd");
         dlg.oncancel = fail;
         $("simulate").onclick = () => finish(true);
