@@ -1,0 +1,7 @@
+elapsed,hp,gold,kills,avgEnemies,hunted,active [29.999999999999577, 100, 14, 1, 10.593333333333334, False, True]
+elapsed,hp,gold,kills,avgEnemies,hunted,active [59.999999999997875, 100, 42, 3, 13.953888888888889, False, True]
+elapsed,hp,gold,kills,avgEnemies,hunted,active [89.99999999999618, 100, 56, 5, 21.65111111111111, False, True]
+elapsed,hp,gold,kills,avgEnemies,hunted,active [119.99999999999447, 100, 280, 7, 22, False, True]
+elapsed,hp,gold,kills,avgEnemies,hunted,active [150.0000000000115, 100, 322, 11, 29.525555555555556, False, True]
+elapsed,hp,gold,kills,avgEnemies,hunted,active [180.00000000003539, 100, 322, 12, 30.785555555555554, True, True]
+first new deployments by form [7.24999999999998, 60.233333333331196, 61.54999999999779, 32.46666666666611, 123.28333333332762]
