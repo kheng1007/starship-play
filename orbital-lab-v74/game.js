@@ -539,7 +539,9 @@ function update(dt) {
         let blocked = Math.min(shield, b.d);
         shield -= blocked;
         playSfx(blocked > 0 ? "shield" : "hit");
+        const aboveQuarter = hp >= st.hp * .25;
         hp -= (b.d - blocked) * (1 - armor(profile.hull[kind]) / 100);
+        if (aboveQuarter && hp > 0 && hp < st.hp * .25) playSfx("hullLow");
         if (blocked < b.d) {
           if(gate.lock<=0 && distanceTo(gate)<490)say("RIFT RESET  /  PROTECT HULL");
           gate.lock=5;
@@ -2133,6 +2135,7 @@ function playSfx(id) {
       pickup: 0.1,
       rare: 0.4,
       alarm: 0.4,
+      hullLow: 5,
       ui: 0.08,
     }[id] || 0.08;
   let now = audioCtx.currentTime;
@@ -2225,6 +2228,10 @@ function playSfx(id) {
     case "rare":
       layer(480, 1420, 0.28, 0.055, "sine");
       layer(720, 1800, 0.23, 0.025, "sine");
+      break;
+    case "hullLow":
+      layer(380, 155, .36, .055, "triangle");
+      layer(190, 90, .46, .035, "sine");
       break;
     case "alarm":
       layer(390, 620, 0.35, 0.055, "triangle");

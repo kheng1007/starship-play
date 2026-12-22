@@ -56,8 +56,11 @@ function rewardTicker(coins, cores, level) {
     .filter(Boolean)
     .join("  /  ");
   el.classList.toggle("rare", !!award.cores);
+  // Accent the first pickup in a burst, not every merged increment.
+  if (!lowMotion.matches && (el.hidden || t > haulUntil))
+    el.animate([{ backgroundColor: "#b9853559" }, { backgroundColor: "transparent" }], 290);
   el.hidden = false;
-  haulUntil = t + (award.cores || award.level ? 1.45 : 0.83);
+  haulUntil = t + (award.cores || award.level ? 1.45 : 1.05);
 }
 const compass = (o) =>
   ["E", "SE", "S", "SW", "W", "NW", "N", "NE"][
