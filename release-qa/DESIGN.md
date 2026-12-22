@@ -1,0 +1,2 @@
+RC3 · d99b6a1
+Only targeting, loot attraction and settlement. With mixed targets each weapon directs 3 of 5 committed shots at the in-range hunter or a mini-boss. Stagger the cycles, retain normal traverse, range and collisions, fall back to available targets. Validate actual projectiles and beams, exact pickup edges, odd loss and uncollected cargo, death, extraction, reward retries, route flags, isolated RC2 saves and landscape captures. No new state is persisted.

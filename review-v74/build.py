@@ -28,7 +28,7 @@ rewrite('index.html',[
  <meta name="description" content="Pilot five starships across two sectors. Free browser game · Play in landscape.">
  <meta property="og:title" content="Starship Evolution · Public Beta RC">
  <meta property="og:description" content="Fly, dodge and extract. Play instantly in landscape.">
- <meta property="og:image" content="https://kheng1007.github.io/starship-play/public-beta-v74-rc2/art/ice.webp">'''),
+ <meta property="og:image" content="https://kheng1007.github.io/starship-play/public-beta-v74-rc3/art/ice.webp">'''),
  (r'<div id="testFlag".*?</div>',''),(r'<dialog id="testAd".*?</dialog>',''),
  ('FLIGHT AUDIO','FLIGHT SETTINGS'),('Audio settings','Settings and feedback'),
  ('<p id="saveStatus">','<div><button id="how">HOW TO PLAY</button><button id="notes">FEEDBACK</button></div><p id="saveStatus">'),
