@@ -1,0 +1,6 @@
+death picked 941 25 lost 471 paid incl bonus [470, 25, 1110, False]
+extract picked 211 5 lost 0 paid incl bonus [422, 10, 260, True]
+revive picked 941 25 lost 471 paid incl bonus [940, 50, 1110, True]
+skip picked 211 5 lost 106 paid incl bonus [105, 5, 260, False]
+beta picked 941 25 lost 471 paid incl bonus [470, 25, 1110, False]
+RC2 profile preserved exactly

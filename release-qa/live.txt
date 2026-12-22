@@ -1,0 +1,2 @@
+[14.85609999999994, 126, {'cleared': '', 'dead': True, 'gold': 63, 'lost': 63, 'cores': 0, 'doubled': False}, 143]
+Return, upgrade, relaunch OK
