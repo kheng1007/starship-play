@@ -1,0 +1,15 @@
+667 hull x3, rapid press, fail, cancel, completion, L10 OK
+667 gun fail, cancel, reward, x3, rapid press, MAX OK
+667 missile fail, cancel, reward, x3, rapid press, MAX OK
+667 laser fail, cancel, reward, x3, rapid press, MAX OK
+667 shield fail, cancel, reward, x3, rapid press, MAX OK
+932 hull x3, rapid press, fail, cancel, completion, L10 OK
+932 gun fail, cancel, reward, x3, rapid press, MAX OK
+932 missile fail, cancel, reward, x3, rapid press, MAX OK
+932 laser fail, cancel, reward, x3, rapid press, MAX OK
+932 shield fail, cancel, reward, x3, rapid press, MAX OK
+1366 hull x3, rapid press, fail, cancel, completion, L10 OK
+1366 gun fail, cancel, reward, x3, rapid press, MAX OK
+1366 missile fail, cancel, reward, x3, rapid press, MAX OK
+1366 laser fail, cancel, reward, x3, rapid press, MAX OK
+1366 shield fail, cancel, reward, x3, rapid press, MAX OK
