@@ -1,0 +1,7 @@
+IRONWING [14.466666666666965, 522.5900000000004, True, 0, True]
+purchase, upgrades, independent progression PASS
+fleet spawn samples [[5, 506, True], [5, 528, True], [5, 497, True], [5, 511, True], [5, 469, True]]
+chain stops at 3 [3, 3, 3]
+radar death pixel and boss shock cap PASS
+hull interruption, lock and exactly-once extraction PASS
+revive, half salvage, cancel and double once PASS

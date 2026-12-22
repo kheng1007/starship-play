@@ -1,0 +1,2 @@
+Chromium mobile emulation: iPhone 14 Pro Max {'width': 740, 'height': 430} portrait→guide→port→map→back→launch→dual touch→cancel→pause→resume []
+Chromium mobile emulation: Pixel 7 {'width': 839, 'height': 412} portrait→guide→port→map→back→launch→dual touch→cancel→pause→resume []
