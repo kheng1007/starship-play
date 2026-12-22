@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09121c"><title>Starship Evolution · 舰队试听室</title>
+<style>
+*{box-sizing:border-box}body{background:#09121c;color:#e6f2f9;font:15px system-ui;margin:0;--a:#8eddd9;--g:#ffcd84}main,header,footer>div{max-width:970px;margin:auto;padding:0 16px}header{padding-top:30px;padding-bottom:20px;background:radial-gradient(ellipse at top right,#22445a90,transparent 68%),repeating-linear-gradient(120deg,transparent 0 28px,#88ccff09 29px,transparent 30px);border-bottom:1px solid #304553}small,i,time{font:600 11px monospace;letter-spacing:1px;color:var(--a)}h1{font-size:28px;letter-spacing:2px;margin:10px 0}p{color:#a8bdcd;font-size:13px;line-height:1.7;margin:5px 0}a{color:var(--a)}button{background:#132433;color:inherit;border:1px solid #314658;border-radius:7px;min-height:46px;cursor:pointer;touch-action:manipulation;font:inherit;padding:8px;-webkit-tap-highlight-color:transparent}button:active{transform:scale(.97)}button.on{background:#21444b;border-color:var(--a)}h2{display:flex;align-items:baseline;font-size:16px;gap:10px;margin:20px 0 10px}i{color:var(--g);font-size:14px}em{font:12px system-ui;color:var(--g);margin-left:auto}.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.row button{text-align:left}strong{font:700 16px monospace}strong:before{content:'▶ ';color:var(--a);font-size:11px}.on strong:before{content:'↻ '}time{float:right;letter-spacing:0;color:#aac0d0;padding-top:4px}svg{display:block;width:100%;height:28px;color:#76bfc6;margin:8px 0}span{display:block;font-size:12px}.pick{color:var(--g)}.pick svg{color:var(--g)}article{min-width:0;border-top:1px solid #233949;padding-bottom:20px}#bank{display:grid;gap:0 26px;grid-template-columns:repeat(auto-fit,minmax(min(370px,100%),1fr));padding-bottom:115px}.demo{margin-bottom:22px}.demo .row button{text-align:center;font-size:14px}footer{background:#101f2cfb;position:fixed;inset:auto 0 0;box-shadow:0 -6px 23px #0004;border-top:1px solid #395362;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}footer>div{display:flex;align-items:center;gap:7px}section{flex:1;min-width:0}#title{font-size:14px}progress{width:96%;height:5px;accent-color:var(--a);display:block;margin-top:7px}footer button{font-size:13px;min-width:52px}#repeat[aria-pressed=true]{color:#102331;background:var(--g)}@media(max-width:360px){main,header,footer>div{padding-inline:10px}button{padding:6px}time{font-size:10px}}@media(max-height:450px){footer{padding:4px 0}footer button{min-height:38px}}
+</style>
+<header><small>◢ ◤　STARSHIP EVOLUTION　 /　AUDIO LAB</small><h1>舰队试听室</h1><p>轻触播放，再点重听。金色为建议先听的版本。</p><a href="credits.html">独立 MP3 · 来源与版权 ↗</a></header>
+<main><div class="demo"><h2><i>01</i>实战对比</h2><div class="row" id="tests"></div><p>连发、战斗和成长均按 1 → 2 → 3 播放。成长依次为成功、失败、进化。推荐组重复三遍 B2 → D2 → E2，配乐使用原 Boss 曲。</p></div><div id="bank"></div></main>
+<footer><div><section><span id="title" aria-live="polite">选择样本</span><progress value="0" max="1"></progress></section><button id="repeat" aria-pressed="false">循环</button><button id="stop">停止</button></div></footer>
+<script src="bank.js"></script><script>
+const $=s=>document.querySelector(s),a=new Audio(),prog=$('progress'),title=$('#title')
+let seq=0,active
+function show(b,key,label){
+ const id=++seq
+ a.pause();active?.classList.remove('on');active=b;b.classList.add('on');title.textContent=label;prog.value=0
+ a.src=key+'.mp3'
+ a.play().catch(()=>{if(id===seq)title.innerHTML='<a href="'+key+'.mp3">直接打开 MP3 ↗</a>'})
+}
+a.ontimeupdate=()=>prog.value=a.currentTime/a.duration||0
+a.onended=()=>{active?.classList.remove('on');title.textContent='播放完毕'}
+$('#stop').onclick=()=>{++seq;a.pause();a.currentTime=0;active?.classList.remove('on');title.textContent='已停止'}
+$('#repeat').onclick=e=>e.target.setAttribute('aria-pressed',a.loop=!a.loop)
+function button(parent,key,label,html){const b=document.createElement('button');b.innerHTML=html;b.onclick=()=>show(b,key,label);parent.append(b);return b}
+for(const [k,v] of Object.entries(tests))button($('#tests'),k,v,v)
+for(const [k,v] of Object.entries(groups)){
+ const el=document.createElement('article')
+ el.innerHTML='<h2><i>'+k+'</i>'+v[0]+'<em>'+v[1]+'</em></h2><div class="row"></div>'
+ for(const [id,name,seconds,peaks] of v[2]){
+ const wave=peaks.map((n,i)=>'M'+(i*3+1)+' '+(14-n)+'v'+(2*n)).join('')
+ const b=button(el.lastChild,id,id+' · '+name,'<strong>'+id+'</strong><time>'+seconds+'s</time><svg aria-hidden="true" viewBox="0 0 108 28" preserveAspectRatio="none"><path stroke="currentColor" stroke-width="1.6" d="'+wave+'"/></svg><span>'+name+'</span>')
+ if(id===v[1])b.className='pick'
+ }
+ $('#bank').append(el)
+}
+</script></html>
