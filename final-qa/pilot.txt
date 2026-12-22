@@ -1,0 +1,12 @@
+siege
+[14.53, 1561, 40, 10, False, 3887, 6500, 104, None, False, False, {'cleared': '', 'dead': False, 'gold': 210, 'cores': 5, 'doubled': False}]
+lance
+[30, 748, 97, 15, False, 2274, 6500, 841, None, True, False, None]
+[180, 748, 686, 116, True, 2070, 6500, 1183, None, True, False, None]
+[190, 748, 735, 122, True, 1040, -72.3999999999913, 951, None, True, False, None]
+[193.05, 748, 743, 123, True, 1888, -72.3999999999913, 103, None, False, False, {'cleared': '', 'dead': False, 'gold': 1847, 'cores': 32, 'doubled': False}]
+fighter
+[30, 325, 28, 6, False, 2271, 6500, 1929, None, True, False, None]
+[180, 325, 282, 52, True, 2067, 6500, 2145, None, True, False, None]
+[190, 138.8599999999999, 286, 53, True, 0, 4654.0999999999885, 3211, None, True, False, None]
+[194.32, -25.96000000000008, 286, 53, True, 0, 3482.0999999999813, 3211, None, True, True, None]

@@ -1,0 +1,11 @@
+https://kheng1007.github.io/starship-play/play-v74-rc2/ ready in 3.49s
+['fighter', 'KEPLER REACH', 1.1898999999999995, False, 'running', 667] []
+58 package files identical
+https://kheng1007.github.io/starship-play/play-v74-rc2/?ads=test&demo=10 ready in 2.61s
+['lance', 'FARADAY YARD', 1.1732000000000005, False, 'running', 667] []
+https://kheng1007.github.io/starship-play/play-v74-rc2/?ads=test&demo=20 ready in 2.25s
+['siege', 'FARADAY YARD', 1.173200000000001, False, 'running', 667] []
+Public beta initial wait_for_function(ready) exceeded 35 seconds. Fresh browser retry:
+https://kheng1007.github.io/starship-play/public-beta-v74-rc2/ ready in 2.85s
+['fighter', 'KEPLER REACH', 1.2598000000000007, False, 'running', 820] []
+59 package files identical

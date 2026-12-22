@@ -20,6 +20,9 @@ function beginBattlefield() {
   }
   warp = null;
   director = {
+    // First evolution ends the lighter opening, regardless of pilot XP.
+    starter: profile.sector === 0 && kind === "fighter" && profile.hull.fighter < 10 &&
+      profile.slots.fighter.every(item => item.lv < 10),
     wave: 0,
     next: 0,
     shots: 3,
@@ -31,8 +34,10 @@ function beginBattlefield() {
     nextBass: 0,
   };
   resetInstruments();
-  for (let i = 0; i < 3; i++)
-    deploy(i === 0 ? 0 : i === 1 ? 1 : 3, 4, i * 2.1 - 0.9);
+  for (let i = 0; i < 3; i++) {
+    if (director.starter) deploy(i % 2, i === 1 ? 4 : 3, (i - 1) * 1.15);
+    else deploy(i === 0 ? 0 : i === 1 ? 1 : 3, 4, i * 2.1 - 0.9);
+  }
 }
 const regular = (e) => !(e.boss || e.mini || e.battery || e.raider);
 function outside(x, y, pad = 55) {
@@ -109,7 +114,8 @@ function deploy(form, n, heading) {
     if (points.length === n) break;
   }
   if (points.length !== n) return 0;
-  const elite = form === 3 || (director.wave > 3 && rand() < 0.25);
+  const elite = (!director.starter || run.elapsed >= 30) &&
+    (form === 3 || (director.wave > 3 && rand() < 0.25));
   for (const [i, p] of points.entries()) {
     const e = enemy(p.x, p.y);
     Object.assign(e, {
@@ -135,15 +141,20 @@ function deploy(form, n, heading) {
 function directorRadius() {
   return Math.max(1780, radarReach() * 1.13);
 }
+function patrolTarget(time, phase) {
+  const base = [11, 16, 23, 31, 38][phase] +
+    (profile.sector ? 1 : 0) +
+    (profile.hull[kind] >= 10 && phase > 0 ? 1 : 0);
+  if (!director.starter || time >= 180) return base;
+  const factor = time < 60 ? .85 : .9 + .1 * Math.max(0, (time - 120) / 60);
+  return Math.round(base * factor);
+}
 function patrol(dt) {
   const d = director,
     time = run.elapsed;
   const phase =
     time < 30 ? 0 : time < 60 ? 1 : time < 120 ? 2 : time < 180 ? 3 : 4;
-  const target =
-    [11, 16, 23, 31, 38][phase] +
-    (profile.sector ? 1 : 0) +
-    (profile.hull[kind] >= 10 && phase > 0 ? 1 : 0);
+  const target = patrolTarget(time, phase);
   d.shots = Math.min(
     4,
     d.shots +
@@ -174,7 +185,12 @@ function patrol(dt) {
       Math.floor((py + WORLD.y) / 1200) * 2 +
       profile.sector) %
     5;
-  const form = (d.wave + region) % 5;
+  let form = (d.wave + region) % 5;
+  if (d.starter) {
+    // V and line first, then flanking pairs, escorts and finally the ring.
+    if (time < 15 || (form === 3 && time < 30) || (form === 2 && time < 45))
+      form %= 2;
+  }
   const moving = len(vx, vy) > 70;
   const front = moving ? Math.atan2(vy, vx) : t * 0.63;
   const count = deploy(

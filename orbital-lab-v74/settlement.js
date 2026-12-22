@@ -27,7 +27,7 @@ $("revive").onclick = async () => {
   if (run !== flight || !inSortie || run.revived) return;
   if (!ok) {
     $("revive").hidden = true;
-    $("wreckNote").textContent = "No completion · Continue to report";
+    $("wreckNote").textContent = "No revive · Keep half gold (rounded down) and all collected cores";
     return;
   }
   $("wreck").close();
@@ -42,6 +42,17 @@ $("revive").onclick = async () => {
   say("REACTIVATED · FULL HULL");
 };
 let receipt = null;
+function recoveryHint() {
+  const next = Rules.unlocks.find(u => !profile.owned[u.ship]);
+  if (next && permits(next.ship).ready)
+    return "FLEET · " + ships[next.ship].name.split(" ")[0] + " AVAILABLE";
+  for (let i = -1; i < profile.slots[kind].length; i++) {
+    const q = offer(i);
+    if (q && profile.coins >= q.gold && profile.cores >= q.cores)
+      return "UPGRADE AVAILABLE · " + (i < 0 ? "HULL" : weaponShort[currentTrack(i).type]) + " → L" + q.target;
+  }
+  return next ? "FLEET · VIEW " + ships[next.ship].name.split(" ")[0] + " GOALS" : "";
+}
 function renderReceipt() {
   const { gold, cores, doubled } = receipt,
     n = doubled ? 2 : 1;
@@ -59,16 +70,14 @@ function renderReceipt() {
     " KILLS · MINI BOSSES " +
     run.miniKills +
     "/3</p>";
-  $("resultLoot").textContent = doubled
-    ? "DOUBLE REWARD BANKED"
-    : receipt.dead
-      ? "50% GOLD · HALF CORES ROUNDED DOWN"
-      : "ALL CARGO RECOVERED";
+  $("resultLoot").textContent = receipt.dead
+    ? (doubled ? "2× BANKED" : "50% GOLD KEPT") + " · " + receipt.lost + " GOLD LOST · ALL CORES KEPT"
+    : doubled ? "DOUBLE REWARD BANKED" : "ALL CARGO RECOVERED";
   $("resultPanel").classList.toggle("victory",run.bossKilled);
   $("routeReward").hidden = !run.newRoute;
   $("routeReward").textContent = storageOK ? "FARADAY YARD   /   UNLOCKED" : "FARADAY YARD   /   SESSION ONLY";
   $("adHint").textContent = storageOK
-    ? receipt.cleared
+    ? (receipt.dead ? recoveryHint() : receipt.cleared)
     : "SAVE FAILED · MEMORY ONLY";
   rewardButton(
     "double",

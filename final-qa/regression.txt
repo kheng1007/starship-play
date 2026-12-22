@@ -1,0 +1,22 @@
+True gun [2.5166666666666626, 100, 55, 1, 0, 15, 0]
+True dense [6.849999999999981, 17, 0, 2, 0, 29, 0]
+True missile [0.2833333333333333, 3433, 2003, 0, 0, 12, 2]
+True boss [1.0666666666666678, 3433, 2003, 1, 0, 11, 1]
+False gun [2.5166666666666626, 100, 55, 1, 0, 15, 0]
+False dense [6.849999999999981, 17, 0, 2, 0, 29, 0]
+False missile [0.2833333333333333, 3433, 2003, 0, 0, 12, 2]
+False boss [1.0666666666666678, 3433, 2003, 1, 0, 11, 1]
+flight [193.05, 748, 743, 123, True, 1888, -72.3999999999913, 103, None, False, False, {'cleared': '', 'dead': False, 'gold': 1847, 'cores': 32, 'doubled': False}]
+settlement once [33694, 254]
+V74 read, upgrade, RC persisted, original intact rc74.starship.evolution.v73
+scroll 60 60
+save failure rolled back
+newbie False [4.999999999999988, 93, 1, 0, True, None]
+newbie False [10.000000000000076, 28, 6, 78, True, None]
+newbie False [12.216666666666853, -2, 9, 106, False, True]
+newbie True [4.999999999999988, 100, 1, 0, True, None]
+newbie True [10.000000000000076, 100, 3, 0, True, None]
+newbie True [15.000000000000325, 100, 5, 14, True, None]
+newbie True [20.000000000000146, 100, 7, 28, True, None]
+newbie True [24.99999999999986, 100, 7, 28, True, None]
+newbie True [29.999999999999577, 100, 9, 133, True, None]

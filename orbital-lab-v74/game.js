@@ -539,7 +539,9 @@ function update(dt) {
         let blocked = Math.min(shield, b.d);
         shield -= blocked;
         playSfx(blocked > 0 ? "shield" : "hit");
+        const aboveQuarter = hp >= st.hp * .25;
         hp -= (b.d - blocked) * (1 - armor(profile.hull[kind]) / 100);
+        if (aboveQuarter && hp > 0 && hp < st.hp * .25) playSfx("hullLow");
         if (blocked < b.d) {
           if(gate.lock<=0 && distanceTo(gate)<490)say("RIFT RESET  /  PROTECT HULL");
           gate.lock=5;
@@ -903,7 +905,7 @@ let inSortie = false,
   extractUntil = 0,
   sortieCount = 0;
 const SAVE_KEY =
-    "starship.evolution.v73" + (sandboxAds ? ".sim" + (demoLevel || "") : ""),
+    "rc74." + "starship.evolution.v73" + (sandboxAds ? ".sim" + (demoLevel || "") : ""),
   BACKUP = SAVE_KEY + ".backup",
   LEGACY_KEYS = ["v671", "v67", "v66", "v65.art", "v65", "v64"].flatMap((x) => [
     "starship.evolution." + x,
@@ -1168,8 +1170,8 @@ function refreshHangar() {
   $("powerReadout").textContent =
     "POWER " + power + " · HULL L" + profile.hull[kind];
   let hu = $("hullUpgrade");
-  hu.textContent = offer(-1) ? "HULL   /   L" + offer(-1).target : "MAX HULL";
-  hu.disabled = !offer(-1);
+  hu.textContent = offer(-1) ? "HULL   /   L" + offer(-1).target : "MAX LEVEL";
+  hu.disabled = false;
   updateModels();
   for (let page of ["fleet", "equip"]) {
     $(page + "Page").hidden = page !== portPage;
@@ -1283,7 +1285,7 @@ function updateLoot(dt) {
   for (let o of loot) {
     o.age += dt;
     let d = len(o.x - px, o.y - py);
-    const reach = o.cores ? 390 : 195;
+    const reach = o.cores ? 390 : 195 * clamp(ships[kind].w / 105, 1, 1.30);
     if (d < reach && d > 18) {
       let v = Math.min(d, dt * (190 + (reach - d) * 2));
       o.x += ((px - o.x) / d) * v;
@@ -1368,7 +1370,7 @@ function readout(id, value) {
   if (node.textContent !== value) node.textContent = value;
 }
 function updateHuntHUD() {
-  const focus=boss?.aggro && boss.hp>0 ? boss :
+  const focus=bossLock?.hp>0 ? bossLock : boss?.aggro && boss.hp>0 ? boss :
     enemies.find(e=>e.mini && e.aggro && e.hp>0);
   const hunt=$("huntStatus").parentNode;
   hunt.classList.toggle("danger",!!focus);
@@ -1376,7 +1378,9 @@ function updateHuntHUD() {
     "SECTOR CONQUERED" : run.elapsed>=150?"BOSS AWAKENING":zone().title);
   readout("flightTime",fmtTime(run.elapsed));
   readout("huntDetail",
-    focus?focus.telegraph?"INCOMING  /  EVADE":focus.mini?"ELITE  /  "+zone().title:
+    focus?focus.telegraph?"INCOMING  /  EVADE":
+    focus===bossLock ? "BOSS LOCK · " + (focus.hp<focus.max*(profile.sector?.52:.48) ? "OVERDRIVE" : Math.round(distanceTo(focus))+" m") :
+    focus.mini?"ELITE  /  "+zone().title:
     focus.hp<focus.max*(profile.sector?.52:.48)?"OVERDRIVE":"PURSUIT  /  "+Math.round(distanceTo(focus))+" m":
     run.bossKilled?"RETURN VIA RIFT":"HUNT IN "+fmtTime(Math.max(0,180-run.elapsed))+" · MINI "+run.miniKills+"/3");
   const bar=$("bossBar");
@@ -1412,7 +1416,9 @@ function setPaused(v) {
   $("pausePanel").hidden = !paused;
   return true;
 }
+let bossLock = null;
 function updateMounts(dt, nearest, safe) {
+  bossLock = null;
   let x =
     stick?.x ??
     (keys.KeyD || keys.ArrowRight ? 1 : 0) -
@@ -1430,21 +1436,32 @@ function updateMounts(dt, nearest, safe) {
         (mountState[i] = { a: angle - Math.PI / 2, cd: i * 0.07, flash: 0 });
     m.cd -= dt;
     m.flash = Math.max(0, m.flash - dt);
-    let target = null,
-      dist = def.range;
+    let priority = null, escort = null, closest = def.range, bossRange = def.range;
     for (const e of enemies) {
-      let d = len(e.x - p.x, e.y - p.y);
-      if (e.hp > 0 && d < dist) {
-        target = e;
-        dist = d;
+      if (e.hp <= 0) continue;
+      const d = len(e.x - p.x, e.y - p.y);
+      if (d >= def.range) continue;
+      if (e.boss || e.mini) {
+        if (!priority || e.boss || (!priority.boss && d < bossRange)) {
+          priority = e;
+          bossRange = d;
+        }
+      } else if (d < closest) {
+        escort = e;
+        closest = d;
       }
     }
+    if (priority && (!bossLock || priority.boss)) bossLock = priority;
+    // Stagger paired mounts. Only committed mixed-target shots consume a turn.
+    m.turn ??= (i * 3) % 5;
+    const target = priority && (!escort || m.turn < 3) ? priority : escort;
     let a = target
       ? Math.atan2(target.y - p.y, target.x - p.x)
       : angle - Math.PI / 2;
     let da = Math.atan2(Math.sin(a - m.a), Math.cos(a - m.a));
     m.a += clamp(da, -dt * 9, dt * 9);
     if (!target || safe || m.cd > 0 || Math.abs(da) > 0.38) return;
+    if (priority && escort) m.turn = (m.turn + 1) % 5;
     m.cd = def.delay;
     m.flash = 0.1;
     playSfx(id);
@@ -1495,6 +1512,7 @@ function launchSortie() {
   shield = shieldMax[kind];
   hp = ships[kind].hp;
   mountState = [];
+  bossLock = null;
   beams = [];
   bullets = [];
   fx = [];
@@ -1506,7 +1524,7 @@ function launchSortie() {
   run = emptyRun();
   warp = null;
   paused = false;
-  $("wreckNote").textContent = "Revive at full strength or bank salvage.";
+  $("wreckNote").textContent = "Revive at full strength or keep 50% gold (rounded down) and all collected cores.";
   profile.sorties++;
   saveProfile();
   resetSector();
@@ -1531,7 +1549,7 @@ function launchSortie() {
   return true;
 }
 function finishSortie(reason) {
-  if (!inSortie || (reason==="EXTRACTED" && (!warp || warp.age<1.55)) || (warp && reason!=="EXTRACTED")) return false;
+  if (pendingAd || !inSortie || (reason==="EXTRACTED" && (!warp || warp.age<1.55)) || (warp && reason!=="EXTRACTED")) return false;
   stopInput();
   inSortie = false;
   panel = true;
@@ -1540,7 +1558,7 @@ function finishSortie(reason) {
   let dead = reason === "SHIP LOST",
     ratio = dead ? 0.5 : 1,
     coins = Math.floor(run.coins * ratio),
-    cores = Math.floor(run.cores * ratio);
+    cores = run.cores;
   let cleared = "";
   if (reason === "EXTRACTED") {
     for (const id of [...run.down, ...(run.bossKilled ? [4] : [])])
@@ -1557,7 +1575,7 @@ function finishSortie(reason) {
         cleared = ships[rule.ship].name.split(" ")[0] + " · BOSS GOAL MET";
       }
     }
-  receipt = { cleared, dead, gold: coins, cores, doubled: false };
+  receipt = { cleared, dead, gold: coins, lost: run.coins - coins, cores, doubled: false };
   profile.coins += coins;
   profile.cores += cores;
   profile.xp += run.xp;
@@ -1585,9 +1603,9 @@ function finishSortie(reason) {
 const VIEW_Y = 0.78;
 function drawTargetMarker() {
   if (!inSortie) return;
-  const reach=envelope().reach;let target = null,
+  const reach=envelope().reach;let target = bossLock?.hp > 0 ? bossLock : null,
     d = 0;
-  for (const e of enemies) {
+  if (!target) for (const e of enemies) {
     let m = len(e.x - px, e.y - py);
     if (e.hp > 0 && m < reach && (!target || m < d)) {
       target = e;
@@ -1803,7 +1821,7 @@ if (!sandboxAds) {
   resetButton.style.color = "#ff9b88";
   $("sound").insertBefore(resetButton, $("saveStatus"));
   resetButton.onclick = () => {
-    if (inSortie || !window.confirm("Reset V7.3 development progress? All ships, upgrades, Gold, Core, XP and records will be reset. This cannot be undone. Other versions and audio settings are not affected.")) return;
+    if (inSortie || !window.confirm("Reset V7.4 RC progress? All ships, upgrades, Gold, Core, XP and records will be reset. This cannot be undone. Other versions and audio settings are not affected.")) return;
     const next = freshProfile();
     next.coins = 0;
     let previousBackup = null, backupWritten = false;
@@ -2133,6 +2151,7 @@ function playSfx(id) {
       pickup: 0.1,
       rare: 0.4,
       alarm: 0.4,
+      hullLow: 5,
       ui: 0.08,
     }[id] || 0.08;
   let now = audioCtx.currentTime;
@@ -2225,6 +2244,10 @@ function playSfx(id) {
     case "rare":
       layer(480, 1420, 0.28, 0.055, "sine");
       layer(720, 1800, 0.23, 0.025, "sine");
+      break;
+    case "hullLow":
+      layer(380, 155, .36, .055, "triangle");
+      layer(190, 90, .46, .035, "sine");
       break;
     case "alarm":
       layer(390, 620, 0.35, 0.055, "triangle");

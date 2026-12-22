@@ -1,0 +1,10 @@
+667 unlock partial & purchase OK
+667 targets [9, 14, 21, 28, 29, 29, 30, 31, 38]
+667 threshold, cooldown, mute, merged pickup OK
+932 unlock partial & purchase OK
+932 targets [9, 14, 21, 28, 29, 29, 30, 31, 38]
+932 threshold, cooldown, mute, merged pickup OK
+('fighter', 0, 10) state identical
+('fighter', 0, 1) state identical
+('fighter', 1, 1) state identical
+('siege', 0, 20) state identical

@@ -120,7 +120,7 @@ function previewShip(k) {
     return (
       '<div class="goal ' +
       (done ? "done" : "") +
-      '"><span>' +
+      '"><span>' + (done ? "✓  " : "○  ") +
       title +
       "</span><b>" +
       value +
@@ -130,8 +130,8 @@ function previewShip(k) {
   $("permitName").textContent = ships[k].name;
   $("permitPic").src = icon(previewHull(k, 0));
   $("requirements").innerHTML =
-    '<div class="kicker">FLY ' +
-    initial +
+    '<div class="kicker">' + (profile.owned[u.previous] ? "FLY " : "FIRST UNLOCK ") +
+    initial + " · SECTOR 0" + ((u.sector || 0) + 1) +
     "</div>" +
     entry(
       hull >= u.hull,
@@ -148,12 +148,10 @@ function previewShip(k) {
       "Defeat " + zone(u.sector || 0).mini[u.boss - 1].name + " & extract",
       cleared ? "DONE" : "OPEN",
     ) +
-    entry(
-      profile.coins >= u.gold && profile.cores >= u.cores,
-      "Price",
-      price(u.gold, u.cores),
-    ) +
-    entry(false, "Wallet", price(profile.coins, profile.cores));
+    entry(profile.coins >= u.gold, "Gold",
+      currency("gold", profile.coins) + " / " + u.gold.toLocaleString("en-US")) +
+    entry(profile.cores >= u.cores, "Star Cores",
+      currency("core", profile.cores) + " / " + u.cores.toLocaleString("en-US"));
   $("acquire").disabled = !ready;
   $("acquire").textContent = ready ? "PURCHASE" : "LOCKED";
   $("acquire").onclick = () => {

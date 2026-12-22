@@ -299,3 +299,24 @@ button:focus-visible {
     margin-bottom: 2px;
   }
 }
+
+/* Keep the quote and the outcome within the active modal. */
+#forge {
+  width: min(410px, 92vw);
+  padding: clamp(8px, 2.2vh, 18px) clamp(16px, 4vw, 32px);
+  border-top: 2px solid #e4bd79;
+}
+#hullOffer {width: 100%; text-align: left}
+#hullOffer .balance, #hullOffer .armorLine, #forgeStatus {
+  font: 700 clamp(11px, 1.35vw, 14px)/1.5 var(--display);
+  color: #add0df;
+  letter-spacing: .055em;
+}
+#hullOffer .balance {display:flex; align-items:center; gap:1em; padding:.5vh 0; border-bottom:1px solid var(--rim)}
+#hullOffer .compare {padding-top:.65vh; font-size:1.26em}
+#hullOffer .bill {padding:.6vh 0; margin-bottom:.35vh}
+#hullOffer .choices {margin-top:.5vh}
+#forgeStatus {min-height:1.5em; color:#ffda96; margin-top:.55vh}
+#forge > button {min-width:40%; margin:2px auto 0}
+#forge .choices button {margin-top:2px}
+.itemDetail .commit .cash {margin-left:.4em}

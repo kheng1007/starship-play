@@ -7,7 +7,7 @@
       content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"
     />
     <title>
-      Starship Evolution · V7.4 · Cinematic Universe
+      Starship Evolution · V7.4 · Cinematic Universe · RC
     </title>
     <link rel="icon" href="art/core.svg" />
     <link rel="stylesheet" href="deck.css" />
@@ -213,9 +213,10 @@
     </div>
     <div class="loading" id="loading">INITIALIZING FLIGHT DECK</div>
     <div id="testFlag" hidden>TEST · SEPARATE SAVE</div>
-    <dialog id="forge">
+    <dialog id="forge" aria-label="Hull upgrade">
       <div class="kicker">SHIPYARD / HULL</div>
       <div id="hullOffer" class="itemDetail"></div>
+      <div id="forgeStatus" role="status"></div>
       <button onclick="this.parentElement.close()">BACK</button>
     </dialog>
     <dialog id="testAd">
