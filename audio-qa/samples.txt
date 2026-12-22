@@ -1,0 +1,31 @@
+Brass/F Horn/sus/MOHorn_sus_A2_v2_1.wav
+Brass/F Horn/sus/MOHorn_sus_C3_v2_1.wav
+Brass/F Horn/sus/MOHorn_sus_D2_v2_1.wav
+Brass/F Horn/sus/MOHorn_sus_F2_v2_1.wav
+Brass/Tenor Trombone/sus/tenortbn_sus_D2_v2_1.wav
+Brass/Tenor Trombone/sus/tenortbn_sus_F1_v2_1.wav
+Percussion/Timpani/Timpani2_Hit_v3_rr1_Sum.wav
+Strings/Cello Section/spic/spic_A2_v2_RR1.wav
+Strings/Cello Section/spic/spic_D2_v2_RR1.wav
+Strings/Cello Section/spic/spic_E1_v2_RR1.wav
+Strings/Cello Section/susvib/susvib_A2_v3_1.wav
+Strings/Cello Section/susvib/susvib_C3_v3_1.wav
+Strings/Cello Section/susvib/susvib_D2_v3_1.wav
+Strings/Cello Section/susvib/susvib_E1_v3_1.wav
+Strings/Violin Section/Trem/VlnEns_Trem_A2_v2.wav
+Strings/Violin Section/Trem/VlnEns_Trem_A3_v2.wav
+Strings/Violin Section/Trem/VlnEns_Trem_B2_v2.wav
+Strings/Violin Section/Trem/VlnEns_Trem_B4_v2.wav
+Strings/Violin Section/Trem/VlnEns_Trem_C4_v2.wav
+Strings/Violin Section/Trem/VlnEns_Trem_D3_v2.wav
+Strings/Violin Section/Trem/VlnEns_Trem_D5_v2.wav
+Strings/Violin Section/Trem/VlnEns_Trem_E4_v2.wav
+Strings/Violin Section/Trem/VlnEns_Trem_G2_v2.wav
+Strings/Violin Section/Trem/VlnEns_Trem_G4_v2.wav
+VSCO 1 Percussion/drums/bass/bdrum_f_1.wav
+VSCO 1 Percussion/drums/bass/bdrum_f_2.wav
+VSCO 1 Percussion/drums/snare/drum3_marching/snare3_f_1.wav
+VSCO 1 Percussion/drums/snare/drum3_marching/snare3_f_2.wav
+VSCO 1 Percussion/drums/tenor/tenor_lower/tenor_f_1.wav
+VSCO 1 Percussion/varMetal/Cymbals/clash/crash_hit_ff_loose.wav
+VSCO 1 Percussion/varMetal/Gong/gong_hit_f.wav

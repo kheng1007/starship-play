@@ -1,0 +1,8 @@
+../orbital-lab-v74/music/boss.mp3 I:         -13.0 LUFS LRA:         2.3 LU Peak:       -1.4 dBFS
+64.0 s, max seam step 0.007804163 vs P99 0.047332212
+../orbital-lab-v74/music/combat.mp3 I:         -13.2 LUFS LRA:         2.8 LU Peak:       -1.6 dBFS
+73.84615625 s, max seam step 0.004179485 vs P99 0.04777892
+../orbital-lab-v74/music/hangar.mp3 I:         -13.4 LUFS LRA:         3.9 LU Peak:       -1.8 dBFS
+101.05346875 s, max seam step 0.033957258 vs P99 0.04425919
+effects.mp3 I:         -30.6 LUFS LRA:        10.6 LU Peak:      -12.6 dBFS
+loop.mp4 I:         -25.9 LUFS LRA:         2.2 LU Peak:       -8.7 dBFS

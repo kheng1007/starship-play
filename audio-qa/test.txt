@@ -1,0 +1,6 @@
+ad, gains, continuity [34, 75, True]
+priority [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5]
+combat return [True, 1]
+reload ok
+v72 mute ok
+beta73 mute ok
