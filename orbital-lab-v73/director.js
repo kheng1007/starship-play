@@ -25,7 +25,7 @@ function beginBattlefield() {
     shots: 3,
     depth: 0,
     chained: 0,
-    credit: 110,
+    credit: profile.sector ? 96 : 54,
     forms: new Set(),
     impulses: [],
     nextBass: 0,
@@ -151,10 +151,20 @@ function patrol(dt) {
         ([2.6, 3.4, 4.4, 5.2, 6][phase] + profile.sector) *
         (boss?.aggro && boss.hp > 0 ? 0.65 : 1),
   );
-  d.credit = Math.min(120, d.credit + dt * (profile.sector ? 18 : 9));
+  d.credit = Math.min(
+    profile.sector ? 185 : 94,
+    d.credit + dt * (profile.sector ? 21 : 10.5),
+  );
   if (d.next > t) return;
-  const local = enemies.filter(regular),
-    gap = target - local.length;
+  const local = enemies.filter(regular);
+  // A column trailing far behind should not block an encounter up ahead.
+  const radius = Math.max(830, radarReach() * 0.68);
+  const near = local.filter((e) => distanceTo(e) < radius);
+  const gap = Math.min(
+    target + 4 - local.length,
+    target - near.length - Math.ceil((local.length - near.length) * 0.6),
+  );
+
   if (gap < 2) {
     d.next = t + 0.3;
     return;
@@ -173,7 +183,7 @@ function patrol(dt) {
     front + ((d.wave % 3) - 1) * 1.15,
   );
   if (!count) deploy(1, Math.min(3, gap), front);
-  d.next = t + (moving ? 1.25 : 1.95) - phase * 0.14;
+  d.next = t + (moving ? 1.65 : 2.15) - phase * 0.17;
 }
 // Move as a unit, dissolve at weapons range, regroup on a retreat. Keep a gate lane open.
 function steer(e, dt, dist) {
@@ -182,7 +192,13 @@ function steer(e, dt, dist) {
   const close = dist < 390,
     group = e.squad;
   if (close) group.engaged = true;
-  if (group.engaged && dist > 740 && t - group.at > 6) group.engaged = false;
+  if (
+    group.engaged &&
+    dist > 740 &&
+    t - group.at > 6 &&
+    !enemies.some((o) => o.squad === group && distanceTo(o) < 475)
+  )
+    group.engaged = false;
   if (!group.engaged) {
     const co = Math.cos(e.lane),
       si = Math.sin(e.lane);
@@ -249,18 +265,20 @@ function volatileDeath(e, depth) {
     damage(o, capped ? Math.min(hit, o.max * 0.002) : hit, depth + 1);
   }
 }
-// Above sustained harvest budget only the excess gets a diminishing return.
-// Boss drops and mission payments never consume this budget.
-function salvage(base) {
-  const paid = Math.min(base, Math.floor(director.credit));
-  director.credit -= paid;
-  return paid + Math.round((base - paid) * 0.54);
+// Supply is metered by flight time. Full-value caches, with priority for elites.
+// Mission pay and all boss drops are outside this budget.
+function hasCache(e) {
+  if (e.boss || e.mini || e.raider) return true;
+  const amount = e.elite ? zone().elite.coins : zone().normal.coins;
+  if (director.credit < (e.elite ? 0 : amount)) return false;
+  director.credit -= amount;
+  return true;
 }
 function gateStep(dt) {
   gate.lock = Math.max(0, gate.lock - dt);
   const dist = distanceTo(gate);
   if (dist < gate.r && gate.lock <= 0) {
-    warp = { age: 0, fromX: px, fromY: py, zoom: worldZoom(), angle };
+    warp = { age: 0, zoom: worldZoom() };
     stopInput();
     $("combatHud").hidden = $("joy").hidden = true;
     $("flightDeck").hidden = true;

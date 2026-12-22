@@ -168,8 +168,18 @@ function drawJump() {
   c.fillStyle = "#020717";
   c.fillRect(0, 0, W, H);
   c.save();
-  c.globalAlpha = 0.76 * (1 - rush);
-  c.drawImage(profile.sector ? imgs.ice : imgs.space, 0, 0, W, H);
+  c.globalAlpha = 1 - rush;
+  const bg = profile.sector ? imgs.ice : imgs.space;
+  const fit = Math.max(W / bg.width, H / bg.height) * 1.13;
+  const bw = bg.width * fit,
+    bh = bg.height * fit;
+  c.drawImage(
+    skyPlate(bg, bw, bh),
+    clamp(-W * 0.017 - camX * 0.028, W - bw, 0),
+    clamp((H - bh) * 0.5 - camY * 0.036, H - bh, 0),
+    bw,
+    bh,
+  );
   c.restore();
   singularity(
     x,
@@ -185,8 +195,8 @@ function drawJump() {
   const speed = lowMotion.matches ? 0.16 : 1;
   for (let i = 0; i < (quality ? 88 : 158); i++) {
     const f = (i * 0.75487 + speed * (p * 0.6 + rush * rush)) % 1;
-    const r = 32 + f * f * W * 0.73,
-      d = (0.012 + rush * 0.44) * r * speed;
+    const r = 8 + f * f * W * 0.73,
+      d = (0.03 + rush * 0.69) * r * speed;
     c.rotate(2.4);
     c.globalAlpha = Math.min(1, f * 2) * (0.22 + 0.65 * rush);
     c.fillStyle = i % 3 ? "#48a6ff" : "#eaffff";
@@ -202,7 +212,21 @@ function drawJump() {
     c.scale(z * (1 - ease), z * (1 - ease) * VIEW_Y);
     c.rotate(-ease * 1.45);
     c.translate(-px, -py);
-    renderCraft(c);
+    // Keep source-atop hard-surface lighting isolated from the opaque space plate.
+    const deck = $("flightDeck"),
+      g = deck.getContext("2d");
+    if (!warp.hull) {
+      const span = 260;
+      if (deck.width < 260) deck.width = deck.height = 260;
+      g.resetTransform();
+      g.clearRect(0, 0, deck.width, deck.height);
+      const d = deck.width / span;
+      g.scale(d, d);
+      g.translate(span / 2 - px, span / 2 - py);
+      renderCraft(g);
+      warp.hull = true;
+    }
+    c.drawImage(deck, px - 130, py - 130, 260, 260);
     c.restore();
   }
   c.save();

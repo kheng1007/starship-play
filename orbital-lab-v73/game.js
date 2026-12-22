@@ -338,7 +338,8 @@ function damage(e, d, depth=0) {
     }
     kills++;
     radarAt=-1;
-    run.xp += e.boss
+    const cache=hasCache(e);
+    run.xp += !cache?3:e.boss
       ? BALANCE.boss.xp
       : e.mini
         ? e.xp
@@ -347,7 +348,7 @@ function damage(e, d, depth=0) {
           : BALANCE.normal.xp;
     burst(e.x, e.y, e.boss ? 2.5 : e.mini ? 1.6 : 1);
     if (e.raider) raiderDown(e);
-    else spawnLoot(e);
+    else if(cache)spawnLoot(e);
     volatileDeath(e,depth);
     if (e.mini) {
       run.miniKills++;
@@ -1278,7 +1279,7 @@ function spawnLoot(e) {
   loot.push({
     x: e.x,
     y: e.y,
-    coins: rank?coins:salvage(coins),
+    coins,
     cores: zone().bounties[rank - 1] || 0,
     repair: !!e.mini || (!rank && rand() < BALANCE.normal.repair),
     age: 0,

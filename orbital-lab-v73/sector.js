@@ -44,7 +44,7 @@ function navigation() {
       " m";
   }
   if (WORLD.x - Math.abs(px) < 100 || WORLD.y - Math.abs(py) < 100)
-    msg = "PERIMETER · TURN BACK";
+    msg = "EDGE  /  "+(target?compass(target)+" "+Math.round(distanceTo(target))+" m":"TURN BACK");
   readout("course", msg);
   gateLabel();
 }

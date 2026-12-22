@@ -17,6 +17,7 @@ function signalSite(s) {
     if (
       Math.abs(x) > WORLD.x - 210 ||
       Math.abs(y) > WORLD.y - 210 ||
+      len(x-gate.x,y-gate.y)<390 ||
       len(x, y) < 550
     )
       continue;
@@ -98,7 +99,7 @@ function updateOperations() {
     )
       return skipSignal(s);
     if (s.type === "raid") {
-      if (len(px - s.x, py - s.y) < 290) {
+      if (len(px - s.x, py - s.y) < 425) {
         // Never warp in on top of a pilot who crossed the warning marker.
         const pos = signalSite(s);
         if (!pos) return skipSignal(s);
