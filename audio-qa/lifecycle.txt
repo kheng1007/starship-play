@@ -1,0 +1,14 @@
+combat [1, 2, 1, True]
+boss [1, 2, 2, True]
+combat [1, 2, 1, True]
+hangar [1, 2, 2, True]
+combat [1, 2, 1, True]
+boss [1, 2, 2, True]
+combat [1, 2, 1, True]
+hangar [1, 2, 2, True]
+combat [1, 2, 1, True]
+boss [1, 2, 2, True]
+combat [1, 2, 1, True]
+hangar [1, 2, 2, True]
+true suspended
+false running

@@ -603,3 +603,15 @@ dialog#brief {
 #forge > button {
   padding-inline: 22px;
 }
+
+#sound label,#pausePanel label {margin: .65vh auto;display:flex;align-items:center;padding:0 6px;gap:8px}
+#sound label button,#pausePanel label button {margin:0;min-width:94px;padding:0 5px;font-size:11px;min-height:38px}
+:is(#sound,#pausePanel) label input {flex:1;min-width:54px}
+:is(#sound,#pausePanel) output {min-width:46px}
+#sound,#pausePanel .resultCard {max-height:95dvh;overflow-y:auto}
+@media(max-height:450px){
+ #sound,#pausePanel .resultCard {padding:7px 3vw}
+ #sound h2,#pausePanel h2,#pausePanel p {margin:4px auto}
+ #sound button,#pausePanel button {margin-top:4px;min-height:36px}
+ #sound #resetProgress {margin:2px auto}
+}

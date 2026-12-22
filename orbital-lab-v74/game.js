@@ -294,8 +294,8 @@ $("fleetTab").onclick = () => setPortPage("fleet");
 $("equipTab").onclick = () => setPortPage("equip");
 $("hullUpgrade").onclick = upgradeHull;
 $("sectorBtn").onclick=openAtlas; $("sectorProgress").onclick = showRecords;
-function burst(x, y, s = 1) {
-  playSfx(s >= 2 ? "bossBoom" : s >= 0.7 ? "boom" : "hit");
+function burst(x, y, s = 1, sound) {
+  playSfx(sound || (s >= 2 ? "bossBoom" : s >= 0.7 ? "boom" : "hit"));
   fx.push({ kind: "boom", x, y, age: 0, s });
   rings.push({ x, y, age: 0, s });
   if (rings.length > 18) rings.shift();
@@ -346,7 +346,7 @@ function damage(e, d, depth=0) {
         : e.elite
           ? BALANCE.elite.xp
           : BALANCE.normal.xp;
-    burst(e.x, e.y, e.boss ? 2.5 : e.mini ? 1.6 : 1);
+    burst(e.x, e.y, e.boss ? 2.5 : e.mini ? 1.6 : 1, depth ? "chain" : e.elite ? "elite" : undefined);
     if (e.raider) raiderDown(e);
     else if(cache)spawnLoot(e);
     volatileDeath(e,depth);
@@ -1597,6 +1597,7 @@ function finishSortie(reason) {
   $("resultTitle").textContent =
     reason + (run.bossKilled ? " · BOSS DEFEATED" : "");
   renderReceipt();
+  playSfx(dead ? "lost" : "extracted");
   return true;
 }
 
@@ -1848,13 +1849,8 @@ if (!sandboxAds) {
 }
 
 function syncGain() {
-  if (masterGain)
-    masterGain.gain.setTargetAtTime(
-      sfxOn ? volume / 100 : 0,
-      audioCtx.currentTime,
-      0.008,
-    );
-  for (let slider of document.querySelectorAll("input")) {
+  musicSettings();
+  for (let slider of document.querySelectorAll("input:not(.musicVolume)")) {
     slider.value = volume;
     slider.nextElementSibling.value = volume + "%";
     slider.oninput = () => {
@@ -2070,7 +2066,7 @@ function syncSoundUI() {
   }
 }
 function unlockAudio() {
-  if (!sfxOn || document.hidden) return;
+  if ((!sfxOn && !bgmOn) || document.hidden) return;
   try {
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -2078,7 +2074,7 @@ function unlockAudio() {
       audioCtx = new AC();
       audioMaster = audioCtx.createDynamicsCompressor();
       masterGain = audioCtx.createGain();
-      audioMaster.connect(masterGain);
+      setupMix();
       masterGain.connect(audioCtx.destination);
       syncGain();
       audioNoise = audioCtx.createBuffer(
@@ -2093,11 +2089,11 @@ function unlockAudio() {
         buf[i] = (n / 4294967296) * 2 - 1;
       }
     }
-    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") audioCtx.resume().catch(() => {});
   } catch (e) {}
 }
-function layer(start, end, duration, volume, type = "triangle", noise = false) {
-  if (!audioCtx || audioCtx.state !== "running" || voices >= 16 || !sfxOn)
+function layer(start, end, duration, volume, type = "triangle", noise = false, category = route) {
+  if (!audioCtx || audioCtx.state !== "running" || !sfxOn || !admit())
     return;
   try {
     const t = audioCtx.currentTime,
@@ -2121,9 +2117,9 @@ function layer(start, end, duration, volume, type = "triangle", noise = false) {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(volume, t + 0.006);
     g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    g.connect(audioMaster);
+    g.connect(mix[category]);
     o.onended = () => {
-      voices = Math.max(0, voices - 1);
+      liveVoices.delete(o); voices=liveVoices.size;
       try {
         o.disconnect();
         g.disconnect();
@@ -2132,7 +2128,7 @@ function layer(start, end, duration, volume, type = "triangle", noise = false) {
     };
     o.start(t);
     o.stop(t + duration + 0.008);
-    voices++;
+    liveVoices.set(o,rank);voices=liveVoices.size;
   } catch (e) {}
 }
 function playSfx(id) {
@@ -2142,7 +2138,8 @@ function playSfx(id) {
       plink: .135,
       gun: 0.085,
       missile: 0.16,
-      laser: 0.1,
+      laser: 0.14,
+      acquire: 2, chain: .16, elite: .14,
       boom: 0.08,
       bossBoom: 0.25,
       hit: 0.12,
@@ -2157,7 +2154,29 @@ function playSfx(id) {
   let now = audioCtx.currentTime;
   if (now - (lastSfx[id] ?? -100) < gap) return;
   lastSfx[id] = now;
+  classify(id);
+  emitSound(id);
+  route="Impact";rank=2;
+}
+function emitSound(id) {
+  const now=audioCtx.currentTime;
   switch (id) {
+    case "warp":
+      layer(72,620,.84,.095,"sine");
+      layer(1250,68,1.47,.06,"triangle",true);
+      layer(155,37,1.52,.08,"sine");
+      break;
+    case "extracted":
+      for(const note of [147,220,294,349,440])layer(note*.94,note,1.62,.029,"sine");
+      break;
+    case "lost":
+      layer(170,45,1.4,.095,"sine");layer(314,110,.86,.04);break;
+    case "acquire":
+      layer(660,880,.13,.042,"sine");layer(990,1320,.17,.019,"sine");break;
+    case "elite":
+      layer(103,29,.49,.105,"sine");layer(1350,100,.42,.076,"triangle",true);break;
+    case "chain":
+      layer(275,62,.22,.065);layer(2500,170,.18,.045,"triangle",true);break;
     case "collapse":
       layer(58, 20, 1.32, 0.12, "sine");
       layer(690, 42, 0.88, 0.075, "triangle", true);
@@ -2172,6 +2191,7 @@ function playSfx(id) {
       layer(160, 28, 0.65, 0.055, "sawtooth");
       break;
     case "drive":
+      layer(89,185,.64,.062,"sine");
       layer(70, 270, 0.31, 0.055, "sine");
       layer(650, 3500, 0.32, 0.04, "triangle", true);
       break;
@@ -2200,9 +2220,9 @@ function playSfx(id) {
       layer(1620,420,.073,.031,"triangle");
       break;
     case "gun":
-      layer(4770+270*Math.sin(now*24), 450, 0.04, 0.068, "triangle", true);
+      layer(3650+240*Math.sin(now*24), 450, 0.04, 0.055, "triangle", true);
       layer(145, 52, 0.095, 0.055, "sine");
-      layer(270, 75, 0.07, 0.055);
+      layer(286, 73, 0.07, 0.049);
       layer(2400, 550, 0.065, 0.05, "triangle", true);
       break;
     case "missile":
@@ -2213,7 +2233,7 @@ function playSfx(id) {
       layer(1300, 200, 0.23, 0.042, "triangle", true);
       break;
     case "laser":
-      if(kind==="lance"){layer(1050,370,.135,.035,"triangle");layer(1970,2430,.08,.016,"sine");break}
+      if(kind==="lance"){layer(1050,370,.135,.035,"triangle");layer(1480,1850,.08,.014,"sine");break}
       layer(480, 1240, 0.1, 0.022, "sine");
       layer(2000, 640, 0.065, 0.012, "sawtooth");
       layer(1250, 470, 0.12, 0.038, "sine");
@@ -2270,17 +2290,20 @@ function toggleSound() {
 }
 $("portSound").onclick = toggleSound;
 $("pauseSound").onclick = toggleSound;
+musicControls();
 syncSoundUI();
 document.addEventListener("pointerdown", unlockAudio, { passive: true });
 document.addEventListener("keydown", unlockAudio);
+document.addEventListener("touchend", unlockAudio,{passive:true});
 document.addEventListener("click", (e) => {
   if (e.target?.closest?.("button:not(:disabled)")) playSfx("ui");
 });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && audioCtx) audioCtx.suspend().catch(() => {});
+  if (audioCtx) (document.hidden ? audioCtx.suspend() : audioCtx.resume()).catch(() => {});
 });
 let last = 0;
 function loop(now) {
+  scoreTick(now);
   let dt = Math.min(0.04, (now - (last || now)) / 1000);
   last = now;
   if (ready && W >= H && !document.hidden && !pendingAd) {

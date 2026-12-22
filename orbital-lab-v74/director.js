@@ -298,8 +298,7 @@ function gateStep(dt) {
     stopInput();
     $("combatHud").hidden = $("joy").hidden = true;
     $("flightDeck").hidden = true;
-    layer(72, 620, 0.84, 0.095, "sine");
-    layer(1250, 68, 1.47, 0.06, "triangle", true);
+    playSfx("warp");
     return;
   }
   if (dist < 660 && gate.pulse <= t) {
