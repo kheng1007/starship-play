@@ -903,7 +903,7 @@ let inSortie = false,
   extractUntil = 0,
   sortieCount = 0;
 const SAVE_KEY =
-    "starship.evolution.v73" + (sandboxAds ? ".sim" + (demoLevel || "") : ""),
+    "rc74." + "starship.evolution.v73" + (sandboxAds ? ".sim" + (demoLevel || "") : ""),
   BACKUP = SAVE_KEY + ".backup",
   LEGACY_KEYS = ["v671", "v67", "v66", "v65.art", "v65", "v64"].flatMap((x) => [
     "starship.evolution." + x,
@@ -1168,8 +1168,8 @@ function refreshHangar() {
   $("powerReadout").textContent =
     "POWER " + power + " · HULL L" + profile.hull[kind];
   let hu = $("hullUpgrade");
-  hu.textContent = offer(-1) ? "HULL   /   L" + offer(-1).target : "MAX HULL";
-  hu.disabled = !offer(-1);
+  hu.textContent = offer(-1) ? "HULL   /   L" + offer(-1).target : "MAX LEVEL";
+  hu.disabled = false;
   updateModels();
   for (let page of ["fleet", "equip"]) {
     $(page + "Page").hidden = page !== portPage;
@@ -1803,7 +1803,7 @@ if (!sandboxAds) {
   resetButton.style.color = "#ff9b88";
   $("sound").insertBefore(resetButton, $("saveStatus"));
   resetButton.onclick = () => {
-    if (inSortie || !window.confirm("Reset V7.3 development progress? All ships, upgrades, Gold, Core, XP and records will be reset. This cannot be undone. Other versions and audio settings are not affected.")) return;
+    if (inSortie || !window.confirm("Reset V7.4 RC progress? All ships, upgrades, Gold, Core, XP and records will be reset. This cannot be undone. Other versions and audio settings are not affected.")) return;
     const next = freshProfile();
     next.coins = 0;
     let previousBackup = null, backupWritten = false;

@@ -72,7 +72,14 @@ function previousKey(key, version = "72") {return key.replace(/73(?=\.|$)/,versi
 function priorSetting(key) {return localStorage.getItem(key) ?? localStorage.getItem(previousKey(key)) ?? localStorage.getItem(previousKey(key,"71")) ?? localStorage.getItem(previousKey(key,"70"))}
 function readProfile() {
   try {
-    for (let key of [SAVE_KEY, BACKUP, previousKey(SAVE_KEY), previousKey(BACKUP),previousKey(SAVE_KEY,"71"),previousKey(BACKUP,"71"),previousKey(SAVE_KEY,"70"),previousKey(BACKUP,"70"), ...(sandboxAds ? [] : LEGACY_KEYS)]) {
+    // The RC may read its matching release profile, never write to it.
+    const release = SAVE_KEY.replace(/^rc74\./, "");
+    const sameVersion = [SAVE_KEY, BACKUP, release, release + ".backup"];
+    const older = ["72", "71", "70"].flatMap(v => {
+      const k = previousKey(release, v);
+      return [k, k + ".backup"];
+    });
+    for (let key of [...sameVersion, ...older, ...(sandboxAds ? [] : LEGACY_KEYS)]) {
       let raw = localStorage.getItem(key);
       if (!raw) continue;
       try {
@@ -111,7 +118,7 @@ function readProfile() {
         }
         if (validProfile(obj)) {
           // Grandfather an existing route only during import, never on a new purchase.
-          if(key !== SAVE_KEY && key !== BACKUP)
+          if(!sameVersion.includes(key))
             obj.yardPass = !!(obj.yardPass || obj.sector || obj.iceConquered || obj.iceVictories.length ||
               (!/72(?:\.|$)/.test(key) && obj.owned.bomber && obj.victories.includes(3)));
           return obj;
@@ -179,7 +186,7 @@ function writeUpgrade(i, boost, random = Math.random) {
   );
   if (won && [10, 20].includes(next.lv)) {
     playSfx("evolve");
-    const ribbon = $("sortieReport");
+    const ribbon = $(i === -1 ? "forgeStatus" : "sortieReport");
     ribbon.animate(
       [
         { opacity: 0, transform: "translateY(6px)" },
@@ -197,31 +204,37 @@ function writeUpgrade(i, boost, random = Math.random) {
   }
   return true;
 }
-let upgrading = false;
+let upgrading = false, nextPress = 0;
 async function attempt(i, boost = false) {
-  if (upgrading || pendingAd || !docked()) return;
-  const k = kind,
-    q = offer(i),
-    miss = currentTrack(i)?.miss;
+  if (upgrading || !docked() || performance.now() < nextPress) return;
+  const k = kind, q = offer(i), miss = currentTrack(i)?.miss;
   if (!q || profile.coins < q.gold || profile.cores < q.cores) return;
+  const hull = i === -1, root = $(hull ? "hullOffer" : "itemDetail");
+  const scroll = [];
+  for (let el = root; el; el = el.parentElement)
+    scroll.push([el, el.scrollLeft, el.scrollTop]);
   upgrading = true;
   try {
-    if (boost && !(await requestReward("reinforce"))) {
-      if ($("forge").open) $("forge").close();
-      portMessage("NO COMPLETION · NO CHARGE");
-      refreshHangar();
-      return;
+    const completed = !boost || await requestReward("reinforce");
+    if (!docked() || k !== kind || offer(i)?.target !== q.target ||
+        currentTrack(i).miss !== miss || (hull ? !$("forge").open :
+          portPage !== "equip" || selectedSlot !== i)) return;
+    if (!completed) portMessage("NO COMPLETION · NO CHARGE");
+    else writeUpgrade(i, boost);
+    // Successful writes refresh equipment and the wallet through refreshHangar.
+    if (hull) {
+      upgradeInfo(i, root);
+      $("forgeStatus").textContent = $("sortieReport").textContent;
+    } else if (!completed) renderEquipment();
+    const focus = root.querySelector(boost ? ".boostOdds:not([hidden]):enabled" : ".commit:enabled")
+      || root.querySelector(".commit:enabled") || (hull ? $("forge").querySelector(":scope > button") : $("weaponSlots").children[i]);
+    focus?.focus({preventScroll:true});
+    for (const [el,x,y] of scroll) {
+      el.scrollLeft = x;
+      el.scrollTop = y;
     }
-    if (
-      !docked() ||
-      k !== kind ||
-      offer(i)?.target !== q.target ||
-      currentTrack(i).miss !== miss
-    )
-      return;
-    if ($("forge").open) $("forge").close();
-    writeUpgrade(i, boost);
   } finally {
+    nextPress = performance.now() + 360;
     upgrading = false;
   }
 }
@@ -243,6 +256,7 @@ function upgradeInfo(i, root) {
     "</b><span>" +
     stage(track.lv) +
     "</span></header>";
+  if (h) root.innerHTML += '<div class="balance">AVAILABLE ' + price(profile.coins,profile.cores) + '</div>';
   if (!q) {
     root.innerHTML += "<p>" + value(track) + " · MAX LEVEL</p>";
     return;
@@ -257,6 +271,7 @@ function upgradeInfo(i, root) {
     '</span><span class="grade">' +
     "+" + gain + "%</span>" +
     "</div>" +
+    (h ? '<div class="armorLine">ARMOR ' + armor(track.lv) + '% → ' + armor(q.target) + '%</div>' : '') +
     '<div class="readiness" aria-hidden="true" style="--level:'+track.lv*5+'%"></div>' +
     '<div class="bill"><strong>COST</strong>' +
     price(q.gold, q.cores) +
@@ -273,20 +288,20 @@ function upgradeInfo(i, root) {
     '</button><button class="boostOdds"></button></div>';
   const [normal, ad] = root.querySelectorAll("button");
   normal.disabled = ad.disabled = !affordable;
-  if (!affordable)
-    normal.innerHTML =
-      "NEED " +
-      (q.gold > profile.coins
-        ? currency("gold", q.gold - profile.coins)
-        : currency("core", q.cores - profile.cores));
-  normal.onclick = () => attempt(i);
-  ad.hidden = !canOffer() || q.normal === 100;
+  if (!affordable) {
+    const missing = (q.gold > profile.coins ? currency("gold", q.gold-profile.coins) : "") +
+      (q.cores > profile.cores ? currency("core", q.cores-profile.cores) : "");
+    normal.innerHTML = "NEED " + missing;
+  }
+  normal.onclick = () => normal.isConnected && attempt(i);
+  ad.hidden = !affordable || !canOffer() || q.normal === 100;
   ad.textContent =
     (sandboxAds ? "TEST" : "WATCH AD") + " · " + q.boost + "% ONCE";
-  ad.onclick = () => attempt(i, true);
+  ad.onclick = () => ad.isConnected && attempt(i, true);
 }
 function upgradeHull() {
-  if (!docked() || !offer(-1)) return;
+  if (!docked()) return;
+  $("forgeStatus").textContent = "";
   upgradeInfo(-1, $("hullOffer"));
   $("forge").showModal();
 }

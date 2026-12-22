@@ -24,16 +24,16 @@ async function requestReward(){return false}
 function rewardButton(id){$(id).hidden=true}
 ''')
 rewrite('index.html',[
- (r'<title>.*?</title>','''<title>Starship Evolution · Public Beta</title>
+ (r'<title>.*?</title>','''<title>Starship Evolution · Public Beta RC</title>
  <meta name="description" content="Pilot five starships across two sectors. Free browser game · Play in landscape.">
- <meta property="og:title" content="Starship Evolution · Public Beta">
+ <meta property="og:title" content="Starship Evolution · Public Beta RC">
  <meta property="og:description" content="Fly, dodge and extract. Play instantly in landscape.">
- <meta property="og:image" content="https://kheng1007.github.io/starship-play/public-beta-v74/art/ice.webp">'''),
+ <meta property="og:image" content="https://kheng1007.github.io/starship-play/public-beta-v74-rc/art/ice.webp">'''),
  (r'<div id="testFlag".*?</div>',''),(r'<dialog id="testAd".*?</dialog>',''),
  ('FLIGHT AUDIO','FLIGHT SETTINGS'),('Audio settings','Settings and feedback'),
  ('<p id="saveStatus">','<div><button id="how">HOW TO PLAY</button><button id="notes">FEEDBACK</button></div><p id="saveStatus">'),
  ('</body>',(beta/'welcome.html').read_text()+'</body>')])
-rewrite('game.js',[(r'"starship.evolution.v73".*?,\s*BACKUP','"starship.evolution.beta73", BACKUP'),(r'LEGACY_KEYS = .*?\]\);','LEGACY_KEYS=[];'),(r'\$\("testFlag"\).*?;[^\n]*',''),(r'\.v73"', '.beta73"'),('V7.3 development','Public Beta')])
+rewrite('game.js',[(r'"starship.evolution.v73".*?,\s*BACKUP','"starship.evolution.beta73", BACKUP'),(r'LEGACY_KEYS = .*?\]\);','LEGACY_KEYS=[];'),(r'\$\("testFlag"\).*?;[^\n]*',''),(r'\.v73"', '.beta73"'),('V7.4 RC','Public Beta RC')])
 rewrite('progression.js',[(r'  if \(demoLevel\) \{.*?  return fresh;', '  return fresh;'),(r'  ad.hidden = .*?ad.onclick = .*?;', '  ad.remove();')])
 rewrite('settlement.js',[(r'function defeat\(\).*?\$\("wreck"\).oncancel','function defeat(){finishSortie("SHIP LOST")}\n$("wreck").oncancel'),(r'  if \(!\$\("double"\).hidden\).*?;\n}', '}')])
 rewrite('deck.css',[(r'#testFlag\s*\{[^}]*\}',(beta/'welcome.css').read_text())])
