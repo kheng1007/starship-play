@@ -1,0 +1,16 @@
+play-v73
+Chromium 156.0.8078.79 headless CSS width / DPR / setup / RAF 240 frames
+1366 1 start {'fps': 36.64, 'p95': 33.4, 'mean': [15.8, 6.7, 4.9], 'peak': [16, 33, 9], 'quality': 2, 'alive': True}
+1366 1 stress {'fps': 44.31, 'p95': 33.4, 'mean': [47.2, 51.1, 7.4], 'peak': [48, 64, 13], 'quality': 2, 'alive': True}
+orbital-lab-v74
+Chromium 156.0.8078.79 headless CSS width / DPR / setup / RAF 240 frames
+1366 1 start {'fps': 35.38, 'p95': 33.4, 'mean': [15.7, 7.1, 4.7], 'peak': [16, 32, 9], 'quality': 2, 'alive': True}
+1366 1 stress {'fps': 44.58, 'p95': 33.4, 'mean': [47.2, 51.4, 7.4], 'peak': [48, 73, 13], 'quality': 2, 'alive': True}
+orbital-lab-v74
+Chromium 156.0.8078.79 headless CSS width / DPR / setup / RAF 240 frames
+1366 1 start {'fps': 39.78, 'p95': 33.4, 'mean': [15.9, 5.4, 5], 'peak': [16, 20, 9], 'quality': 2, 'alive': True}
+1366 1 stress {'fps': 53.14, 'p95': 33.3, 'mean': [47, 59.9, 7.7], 'peak': [48, 77, 14], 'quality': 0, 'alive': True}
+play-v73
+Chromium 156.0.8078.79 headless CSS width / DPR / setup / RAF 240 frames
+1366 1 start {'fps': 44.45, 'p95': 33.4, 'mean': [16, 3.6, 5.3], 'peak': [16, 18, 9], 'quality': 2, 'alive': True}
+1366 1 stress {'fps': 41.98, 'p95': 33.4, 'mean': [47, 58.2, 7.5], 'peak': [48, 79, 14], 'quality': 2, 'alive': True}

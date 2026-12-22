@@ -1,0 +1,19 @@
+<dialog id="brief">
+ <div class="kicker">STARSHIP EVOLUTION &nbsp; / &nbsp; PUBLIC BETA</div>
+ <h2>FIRST FLIGHT</h2>
+ <div class="lessons">
+ <section><b><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M16 3a13 13 0 1 0 0.01 0M16 10a6 6 0 1 0 .01 0M16 1v5m0 20v5M1 16h5m20 0h5"/></svg>01 &nbsp; STEER</b><p>Drag the left stick or use WASD. Weapons fire automatically. Fly over loot to collect it.</p></section>
+ <section><b><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 15 19 2l-2 10h8L12 27l2-12ZM9 21l-6 7m11 0-2 2m12-11-7 9"/></svg>02 &nbsp; EVADE</b><p>Move off red lines. Hold the open sky or Space for a 4s boost. Recharge takes 10s, plus 3s if empty.</p></section>
+ <section><b><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M16 3a13 13 0 1 0 .01 0M7 17l9-10 9 10M16 7v16M11 24h10"/></svg>03 &nbsp; RIFT</b><p>Radar tracks bosses. Beat IRONWING to open Sector 02. Fly into the cyan rift after 5s without hull damage.</p></section>
+ </div>
+ <button class="gold" id="toPort">ENTER STARPORT &nbsp; ❯</button>
+</dialog>
+<dialog id="feedback">
+ <div class="kicker">PUBLIC BETA &nbsp; / &nbsp; OPTIONAL</div>
+ <h2>FLIGHT NOTES</h2>
+ <p>Share a note with the friend who invited you. Leave out personal details. Nothing is sent automatically.</p>
+ <textarea id="note" aria-label="Feedback" maxlength="480" rows="3" placeholder="How did steering and combat feel?"></textarea>
+ <div role="status" id="confirmCopy"></div>
+ <button id="backNotes">BACK</button><button id="copy">COPY</button><button id="share" class="gold">SHARE</button>
+</dialog>
+<script src="welcome.js"></script>

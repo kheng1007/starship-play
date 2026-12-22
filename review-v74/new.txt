@@ -1,0 +1,9 @@
+Chromium 156.0.8078.79 headless CSS width / DPR / setup / RAF 240 frames
+932 1 start {'fps': 59.02, 'p95': 16.8, 'mean': [16, 3.7, 5.4], 'peak': [16, 7, 9], 'quality': 0, 'alive': True}
+932 1 stress {'fps': 60, 'p95': 16.7, 'mean': [47, 66.1, 8.1], 'peak': [47, 80, 14], 'quality': 0, 'alive': True}
+932 3 start {'fps': 53.73, 'p95': 33.3, 'mean': [16, 3.9, 5.2], 'peak': [16, 7, 10], 'quality': 2, 'alive': True}
+932 3 stress {'fps': 53.73, 'p95': 33.4, 'mean': [47, 60.4, 7.4], 'peak': [47, 79, 14], 'quality': 2, 'alive': True}
+667 2 start {'fps': 53.34, 'p95': 33.3, 'mean': [16, 3.7, 4.8], 'peak': [16, 7, 9], 'quality': 1, 'alive': True}
+667 2 stress {'fps': 55.6, 'p95': 33.3, 'mean': [47, 62.2, 7.5], 'peak': [47, 80, 14], 'quality': 1, 'alive': True}
+1366 1 start {'fps': 35.82, 'p95': 33.4, 'mean': [15.7, 8.6, 4.9], 'peak': [16, 49, 9], 'quality': 2, 'alive': True}
+1366 1 stress {'fps': 47.53, 'p95': 33.4, 'mean': [47.1, 53.5, 7.6], 'peak': [48, 66, 14], 'quality': 2, 'alive': True}
