@@ -1,0 +1,10 @@
+https://kheng1007.github.io/starship-play/play-v73/ ready in 3.75s
+['fighter', 'KEPLER REACH', 1.190000000000001, False, 'running', 667] []
+58 package files identical
+https://kheng1007.github.io/starship-play/play-v73/?ads=test&demo=10 ready in 2.82s
+['lance', 'FARADAY YARD', 1.1899000000000002, False, 'running', 667] []
+https://kheng1007.github.io/starship-play/play-v73/?ads=test&demo=20 ready in 2.24s
+['siege', 'FARADAY YARD', 1.19, False, 'running', 667] []
+https://kheng1007.github.io/starship-play/public-beta-v73/ ready in 2.84s
+['fighter', 'KEPLER REACH', 1.2065000000000012, False, 'running', 932] []
+59 package files identical

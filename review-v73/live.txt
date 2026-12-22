@@ -1,0 +1,5 @@
+Rift extracted [10.422900000000002, 14, 4, 83]
+normal 368 frames in 14.77 sec ['fighter', 10.422900000000002, 83, [], False]
+  Duration: 00:00:14.75, start: 0.000000, bitrate: 2623 kb/s
+[Parsed_volumedetect_0 @ 0x7f6fb4001d40] mean_volume: -33.0 dB
+[Parsed_volumedetect_0 @ 0x7f6fb4001d40] max_volume: -11.2 dB
