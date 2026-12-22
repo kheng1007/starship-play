@@ -1,0 +1,312 @@
+// A level identifies a single target. Success updates the level and clears its counter atomically.
+function freshProfile() {
+  return {
+    v: 70,
+    sector:0,iceVictories:[],iceConquered:false,
+    victories: [],
+    clearances: [],
+    coins: 80,
+    cores: 0,
+    xp: 0,
+    owned: { fighter: true, bomber: false, cruiser: false,lance:false,siege:false },
+    kind: "fighter",
+    hull: { fighter: 1, bomber: 1, cruiser: 1,lance:1,siege:1 },
+    pity: Object.fromEntries(names.map((k) => [k, 0])),
+    slots: Object.fromEntries(
+      names.map((k) => [k, FIXED[k].map((type) => ({ type, lv: 1, miss: 0 }))]),
+    ),
+    conquered: false, yardPass: false,
+    sorties: 0,
+  };
+}
+function validProfile(p) {
+  const amount = (n) => Number.isSafeInteger(n) && n >= 0;
+  const track = (lv, f) =>
+    amount(lv) && lv >= 1 && lv <= 20 && amount(f) && f <= 17;
+  return (
+    p?.v === 70 &&
+    [0,1].includes(p.sector)&&typeof p.iceConquered==="boolean"&&Array.isArray(p.iceVictories)&&new Set(p.iceVictories).size===p.iceVictories.length&&p.iceVictories.every(id=>[1,2,3,4].includes(id))&&
+    Array.isArray(p.victories) &&
+    new Set(p.victories).size === p.victories.length &&
+    p.victories.every((id) => [1, 2, 3, 4].includes(id)) &&
+    Array.isArray(p.clearances) &&
+    p.clearances.every((k) => !!SHIP_UNLOCK[k]) &&
+    names.includes(p.kind) &&
+    p.owned?.fighter === true &&
+    p.owned[p.kind] &&
+    typeof p.conquered === "boolean" &&
+    (p.yardPass === undefined || typeof p.yardPass === "boolean") &&
+    ["coins", "cores", "xp", "sorties"].every((k) => amount(p[k])) &&
+    names.every(
+      (k) =>
+        typeof p.owned[k] === "boolean" &&
+        track(p.hull?.[k], p.pity?.[k]) &&
+        Array.isArray(p.slots?.[k]) &&
+        p.slots[k].length === FIXED[k].length &&
+        FIXED[k].every((type, i) => {
+          const w = p.slots[k][i];
+          return w?.type === type && track(w.lv, w.miss);
+        }),
+    )
+  );
+}
+function importV4(p) {
+  const n = freshProfile();
+  for (const k of ["coins", "xp", "kind", "sorties", "conquered"])
+    n[k] = p[k];
+  n.cores = p.crystals;
+  Object.assign(n.owned,p.owned);for(let k of names.slice(0,3)){
+    n.hull[k] = p.hull[k] + 1;
+    n.cores += p.plans[k].orange * 3 + p.plans[k].red * 8;
+    for (let [i, it] of p.slots[k].entries()) {
+      // Round up to retain or improve the old per-shot multiplier.
+      n.slots[k][i].lv = Math.min(20, it.lv + [0, 2, 3, 5, 6, 8][it.q]);
+      if (it.q >= 4) n.cores += it.q === 4 ? 3 : 8;
+    }
+  }
+  return n;
+}
+// Keep v70 profiles. Read earlier slots only when this slot is missing or invalid.
+// Includes the exact demo suffix. Never mirror writes or resets into the old game.
+function previousKey(key, version = "72") {return key.replace(/73(?=\.|$)/,version)}
+function priorSetting(key) {return localStorage.getItem(key) ?? localStorage.getItem(previousKey(key)) ?? localStorage.getItem(previousKey(key,"71")) ?? localStorage.getItem(previousKey(key,"70"))}
+function readProfile() {
+  try {
+    for (let key of [SAVE_KEY, BACKUP, previousKey(SAVE_KEY), previousKey(BACKUP),previousKey(SAVE_KEY,"71"),previousKey(BACKUP,"71"),previousKey(SAVE_KEY,"70"),previousKey(BACKUP,"70"), ...(sandboxAds ? [] : LEGACY_KEYS)]) {
+      let raw = localStorage.getItem(key);
+      if (!raw) continue;
+      try {
+        let obj = JSON.parse(raw);
+        if (LEGACY_KEYS.includes(key)) {
+          if (key.startsWith("starship.evolution.v671")) {
+            if (obj.v !== 671) continue;
+            obj = { ...obj, v: 70 };
+            loadNotice = "V6.7.1 SAVE IMPORTED";
+          } else if (key.startsWith("starship.evolution.v67")) {
+            if (obj.v !== 67 || !Array.isArray(obj.clearances)) continue;
+            // Earlier builds only attest successful extraction for ship clearances.
+            obj = {
+              ...obj,
+              v: 70,
+              sector:0,iceVictories:[],iceConquered:false,
+    victories: Rules.unlocks
+                .filter((u) => obj.clearances.includes(u.ship))
+                .map((u) => u.boss),
+            };
+            loadNotice = "V6.7 SAVE IMPORTED";
+          } else if (key.startsWith("starship.evolution.v66")) {
+            if (obj.v !== 66) continue;
+            obj = { ...obj, v: 70, victories: [], clearances: [] };
+            loadNotice = "V6.6 SAVE IMPORTED";
+          } else {
+            if (!validV4(obj)) continue;
+            obj = importV4(obj);
+            loadNotice = "V6.5 SAVE IMPORTED";
+          }
+        }
+        if(obj.v===70 && !Object.hasOwn(obj.owned,"lance")){
+          const f=freshProfile()
+          for(const key of ["owned","slots","pity","hull"]) for(const k of names.slice(3))obj[key][k]=f[key][k]
+          Object.assign(obj,{sector:0,iceConquered:false,iceVictories:[]})
+        }
+        if (validProfile(obj)) {
+          // Grandfather an existing route only during import, never on a new purchase.
+          if(key !== SAVE_KEY && key !== BACKUP)
+            obj.yardPass = !!(obj.yardPass || obj.sector || obj.iceConquered || obj.iceVictories.length ||
+              (!/72(?:\.|$)/.test(key) && obj.owned.bomber && obj.victories.includes(3)));
+          return obj;
+        }
+      } catch {}
+    }
+  } catch {
+    storageOK = false;
+  }
+  const fresh = freshProfile();
+  if (demoLevel) {
+    fresh.coins = 30000;
+    fresh.cores = 190;
+    fresh.xp = 5000;
+    for (let k of names) {
+      fresh.owned[k] = true;
+      fresh.hull[k] = demoLevel;
+      for (let slot of fresh.slots[k]) slot.lv = demoLevel;
+    }
+  }
+  return fresh;
+}
+function currentTrack(index) {
+  return index === -1
+    ? { type: "hull", lv: profile.hull[kind], miss: profile.pity[kind] }
+    : profile.slots[kind][index];
+}
+function offer(i) {
+  const track = currentTrack(i);
+  return track && Rules.quote(tierIndex[kind], i === -1, track.lv, track.miss);
+}
+const stage = (lv) => ["BASE", "EVOLVED", "FINAL"][Rules.visual(lv)];
+function writeUpgrade(i, boost, random = Math.random) {
+  if (!docked() || !Number.isInteger(i) || pendingAd) return false;
+  const q = offer(i);
+  if (!q || profile.coins < q.gold || profile.cores < q.cores) return false;
+  const old = structuredClone(profile);
+  const won = random() * 100 < (boost ? q.boost : q.normal);
+  profile.coins -= q.gold;
+  profile.cores -= q.cores;
+  if (i === -1) {
+    if (won) profile.hull[kind]++;
+    profile.pity[kind] = won ? 0 : profile.pity[kind] + 1;
+  } else {
+    let item = profile.slots[kind][i];
+    if (won) item.lv++;
+    item.miss = won ? 0 : item.miss + 1;
+  }
+  if (!saveProfile()) {
+    profile = old;
+    portMessage("SAVE UNAVAILABLE · NO CHARGE");
+    return false;
+  }
+  refreshHangar();
+  playSfx(won ? "forge" : "fault");
+  const surface = document.querySelector(".heroShip");
+  surface.classList.remove("forged", "fault");
+  void surface.offsetWidth;
+  surface.classList.add(won ? "forged" : "fault");
+  const next = currentTrack(i);
+  portMessage(
+    won
+      ? stage(next.lv) + "  /  " + next.type.toUpperCase() + "  LV " + next.lv
+      : "HELD AT LV " + next.lv + " · NEXT " + offer(i).normal + "%",
+  );
+  if (won && [10, 20].includes(next.lv)) {
+    playSfx("evolve");
+    const ribbon = $("sortieReport");
+    ribbon.animate(
+      [
+        { opacity: 0, transform: "translateY(6px)" },
+        {
+          opacity: 1,
+          transform: "none",
+          backgroundColor: "#805d29",
+          boxShadow: "0 0 18px #ffb34273",
+          offset: 0.24,
+        },
+        { backgroundColor: "#12303b", boxShadow: "0 0 8px #79eaff22" },
+      ],
+      1250,
+    );
+  }
+  return true;
+}
+let upgrading = false;
+async function attempt(i, boost = false) {
+  if (upgrading || pendingAd || !docked()) return;
+  const k = kind,
+    q = offer(i),
+    miss = currentTrack(i)?.miss;
+  if (!q || profile.coins < q.gold || profile.cores < q.cores) return;
+  upgrading = true;
+  try {
+    if (boost && !(await requestReward("reinforce"))) {
+      if ($("forge").open) $("forge").close();
+      portMessage("NO COMPLETION · NO CHARGE");
+      refreshHangar();
+      return;
+    }
+    if (
+      !docked() ||
+      k !== kind ||
+      offer(i)?.target !== q.target ||
+      currentTrack(i).miss !== miss
+    )
+      return;
+    if ($("forge").open) $("forge").close();
+    writeUpgrade(i, boost);
+  } finally {
+    upgrading = false;
+  }
+}
+function upgradeInfo(i, root) {
+  const track = currentTrack(i),
+    q = offer(i),
+    h = i === -1;
+  function value(it) {
+    if (h) return Math.round(BASE_STATS[kind].hp * Rules.grow(it.lv)) + " HP";
+    const d = itemDef(it);
+    return it.type === "shield" ? d.capacity + " SHIELD" : d.dmg + " DMG";
+  }
+  let label = h ? "HULL" : weaponDefs[track.type].label;
+  root.innerHTML =
+    "<header><b>" +
+    label +
+    " · L" +
+    track.lv +
+    "</b><span>" +
+    stage(track.lv) +
+    "</span></header>";
+  if (!q) {
+    root.innerHTML += "<p>" + value(track) + " · MAX LEVEL</p>";
+    return;
+  }
+  const gain = Math.round(100*(parseFloat(value({...track,lv:q.target}))/parseFloat(value(track))-1));
+  const affordable = profile.coins >= q.gold && profile.cores >= q.cores;
+  root.innerHTML +=
+    '<div class="compare">' +
+    value(track) +
+    ' <span class="rise">→ ' +
+    value({ ...track, lv: q.target }) +
+    '</span><span class="grade">' +
+    "+" + gain + "%</span>" +
+    "</div>" +
+    '<div class="readiness" aria-hidden="true" style="--level:'+track.lv*5+'%"></div>' +
+    '<div class="bill"><strong>COST</strong>' +
+    price(q.gold, q.cores) +
+    "</div>" +
+    '<div class="odds"><span>SUCCESS</span><i style="--chance:'+q.normal+'%"></i><b>'+q.normal+'%</b></div>' +
+    "<small>" +
+    (q.normal === 100
+      ? q.cores>profile.cores ? "Star Cores drop from bosses · Tap radar to track" :
+        q.target===10 ? "Guaranteed · Unlock evolved form" : "Guaranteed · Next form at L"+(track.lv<10?10:20)
+      : track.miss+" misses · +5 pp per miss. Cost spent, level kept.") +
+    "</small>" +
+    '<div class="choices"><button class="commit">UPGRADE · L' +
+    q.target +
+    '</button><button class="boostOdds"></button></div>';
+  const [normal, ad] = root.querySelectorAll("button");
+  normal.disabled = ad.disabled = !affordable;
+  if (!affordable)
+    normal.innerHTML =
+      "NEED " +
+      (q.gold > profile.coins
+        ? currency("gold", q.gold - profile.coins)
+        : currency("core", q.cores - profile.cores));
+  normal.onclick = () => attempt(i);
+  ad.hidden = !canOffer() || q.normal === 100;
+  ad.textContent =
+    (sandboxAds ? "TEST" : "WATCH AD") + " · " + q.boost + "% ONCE";
+  ad.onclick = () => attempt(i, true);
+}
+function upgradeHull() {
+  if (!docked() || !offer(-1)) return;
+  upgradeInfo(-1, $("hullOffer"));
+  $("forge").showModal();
+}
+function renderEquipment() {
+  const arr = profile.slots[kind],
+    slots = $("weaponSlots");
+  selectedSlot = clamp(selectedSlot, 0, arr.length - 1);
+  slots.style.setProperty("--slots", arr.length);
+  slots.replaceChildren(
+    ...arr.map((it, i) =>
+      weaponTile(
+        it,
+        () => {
+          selectedSlot = i;
+          renderEquipment();
+        },
+        i === selectedSlot,
+      ),
+    ),
+  );
+  upgradeInfo(selectedSlot, $("itemDetail"));
+  showBlueprint(kind);
+}
