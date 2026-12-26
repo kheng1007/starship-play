@@ -1,0 +1,42 @@
+import sys
+sys.path.insert(0,'../audio-qa')
+from capture import *
+with sync_playwright() as w:
+ b=launch(w)
+ for beta in [False,True]:
+  p=page(b,'review-v74/out/public-beta-v74' if beta else 'orbital-lab-v74',query='',width=667)
+  p.set_default_timeout(5500)
+  e=p.evaluate;tap=p.tap;wait=p.wait_for_timeout;check=p.wait_for_function
+  e("""()=>{window.heard=[];const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...args){const id=[...sampleBank].find(([,v])=>v.buffer===this.buffer)?.[0];if(id)heard.push(id);return start.apply(this,args)}}""")
+  if beta:tap('#toPort')
+  tap('#settings');check('heard.includes("ui")')
+  check('[...sampleBank.values()].every(s=>s.buffer)')
+  print('first tap',beta,e('[heard, sampleBank.size,audioCtx.state]'))
+  wait(480);p.screenshot(path='frames/'+('friend' if beta else 'standard')+'.jpg')
+  tap('#portSound');wait(300);assert e('!sfxOn&&mix.sfx.gain.value<.001')
+  tap('#portSound');wait(250);tap('#sound .gold')
+  if beta:
+   tap('#close');check('heard.includes("gun")');print('beta combat ok');p.close();continue
+  tap('#equipTab');tap('#itemDetail .commit');check('heard.includes("install")')
+  tap('#fleetTab')
+  e('profile.coins=90000;profile.cores=500;refreshHangar()')
+  tap('#hullUpgrade');wait(700);tap('#forge .commit');print(e('[heard,profile.hull.fighter,offer(-1)]'));check('heard.includes("forge")')
+  e('profile.hull.fighter=9;writeUpgrade(-1,false,()=>0)');check('heard.includes("evolve")')
+  e('writeUpgrade(-1,false,()=>.999999)');check('heard.includes("fault")')
+  tap('#forge > button')
+  e('profile.slots.fighter[0].lv=10;profile.clearances.push("bomber");choose("bomber")');check('heard.includes("unlock")')
+  e('choose("fighter");choose("bomber")');assert e('heard.filter(x=>x==="unlock").length===1')
+  print('port',e('heard'))
+  wait(2600);tap('#close');wait(300);record(p,'battle')
+  check('currentSong.name==="combat"')
+  wait(9000);p.screenshot(path='frames/action.jpg')
+  print('live',e('[t,kills,[...new Set(heard)],voices]'))
+  e('run.elapsed=181;run.hunted=true');check('currentSong.name==="boss"')
+  wait(2300);e('damage(boss,boss.hp)');wait(4400)
+  print('boss',e('[currentSong.name,heard.filter(x=>x==="capital").length]'))
+  finish(p,'battle')
+  e('playSfx("rare");playSfx("pickup");playSfx("plink")')
+  print('missing',e('[...sampleBank.keys()].filter(k=>!heard.includes(k))'))
+  assert e('heard.filter(x=>x==="capital").length===1&&[...sampleBank.keys()].every(k=>heard.includes(k))&&voices<=16')
+  p.close()
+ b.close()

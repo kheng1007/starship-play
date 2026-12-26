@@ -252,19 +252,16 @@ function fracture(e) {
   const id = e.mini || 4;
   wrecks.push({ at: t, x: e.x, y: e.y, r: e.s, id, phase: 0 });
   if (wrecks.length > 4) wrecks.shift();
-  playSfx("rupture");
+  if(e.mini)playSfx("rupture");
 }
 function updateWrecks() {
   for (let w of wrecks) {
     const age = t - w.at;
     if (age > 0.24 && !w.phase) {
       w.phase = 1;
-      playSfx(w.id === 4 ? "collapse" : "bossBoom");
+      if(w.id!==4)playSfx("bossBoom");
     }
-    if (w.id === 4 && age > 0.72 && w.phase === 1) {
-      w.phase = 2;
-      playSfx("cascade");
-    }
+    if (w.id === 4 && age > 0.72) w.phase = 2;
   }
   while (wrecks.length && t - wrecks[0].at > 1.85) wrecks.shift();
 }
