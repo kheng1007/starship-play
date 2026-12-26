@@ -4,11 +4,11 @@ const Rules = (() => {
     {
       ship: "bomber",
       previous: "fighter",
-      boss: 2,
-      hull: 10,
-      gun: 10,
-      gold: 3600,
-      cores: 16,
+      boss: 1,
+      hull: 4,
+      gun: 4,
+      gold: 640,
+      cores: 2,
     },
     {
       ship: "cruiser",

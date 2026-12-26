@@ -20,7 +20,7 @@
     <canvas id="field"></canvas
     ><canvas id="flightDeck" hidden aria-hidden="true"></canvas>
     <div class="hud" id="combatHud">
-      <div class="portStack">
+      <span id="activeTech"></span><div class="portStack">
       <div class="stats">
         <div class="kicker">STARSHIP EVOLUTION</div>
         <div class="pilotBadge">
@@ -303,7 +303,7 @@
     <script src="flight.js"></script>
     <script src="rift.js"></script>
     <script src="mix.js"></script>
-    <script src="fleet.js"></script><script src="game.js"></script>
+    <script src="fleet.js"></script><dialog id="tech" class="war"></dialog><script src="war.js"></script><script src="game.js"></script>
     <script src="settlement.js"></script>
   </body>
 </html>

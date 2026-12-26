@@ -120,7 +120,7 @@ function readProfile() {
         if(obj.v===70){
           const f=freshProfile();
           for(const field of ["owned","slots","pity","hull"]) for(const k of names.slice(5))obj[field][k]=f[field][k];
-          Object.assign(obj,{v:80,intro:true,logs:f.logs,cleared:f.cleared});
+          Object.assign(obj,{v:80,veteran:true,intro:true,logs:f.logs,cleared:f.cleared});
         }
         if (validProfile(obj)) {
           // Grandfather an existing route only during import, never on a new purchase.

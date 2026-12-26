@@ -378,6 +378,8 @@ function update(dt) {
   }
   t += dt;
   run.elapsed += dt;
+  if(!story && run.elapsed>=[30,90][run.picks]){chooseTech();return}
+  briefing();
   impactShake = Math.max(0, impactShake - dt * 13);
   rings = rings.filter((r) => (r.age += dt) < 0.48);
   damagePops = damagePops.filter((p) => (p.age += dt) < 0.65);
@@ -421,7 +423,7 @@ function update(dt) {
       shield + dt * shieldMax[kind] * itemDef(profile.slots[kind].at(-1)).regen,
     );
   if (
-    profile.sorties === 1 &&
+    !run.training && profile.sorties === 1 &&
     !run.tip &&
     run.elapsed > 5 &&
     t > toastUntil &&
@@ -445,7 +447,7 @@ function update(dt) {
     (bossBusy() || run.elapsed >= run.signal.end)
   )
     skipSignal(run.signal);
-  dispatchBattery();
+  if(!story&&(!run.training||run.elapsed>60))dispatchBattery();
   updateMounts(dt, null, false);
   for (const e of enemies) {
     if (e.hp <= 0 || (e.raider && standDown(e))) continue;
@@ -538,6 +540,7 @@ function update(dt) {
     b.y += b.vy * dt;
     if (b.enemy) {
       if (len(b.x - px, b.y - py) < st.w * 0.34) {
+        if(run.training&&run.elapsed<60)b.d*=clamp((run.elapsed-10)/50,0,1);
         impactAngle = Math.atan2(b.y - py, b.x - px);
         lastImpact=t;shieldDelay = Math.max(shieldDelay,b.disrupt?8:4);
         let blocked = Math.min(shield, b.d);
@@ -562,8 +565,9 @@ function update(dt) {
     } else
       for (let e of enemies) {
         if (e.hp <= 0 || len(b.x - e.x, b.y - e.y) > e.s * 0.42) continue;
+        if(b.hits?.includes(e))continue;
         traceContact(e,b);
-        b.life = 0;
+        if(b.missile)b.life = 0;
         if (b.missile) {
           burst(b.x, b.y, (0.75 * (b.radius || 93)) / 93);
           damage(e, b.d);
@@ -575,7 +579,7 @@ function update(dt) {
             )
               damage(o, b.d * (kind==="siege"?.93:kind === "bomber" ? 0.85 : 0.65));
         } else {
-          damage(e, b.d);
+          gunImpact(b,e);
           fx.push({ kind: "hit", x: b.x, y: b.y, age: 0, s: 0.3 });
         }
         break;
@@ -711,7 +715,7 @@ function draw() {
   c.translate(-camX, -camY);
   midfield();
   drawWell();
-  drawImpulses();
+  drawImpulses();drawArc();
   for (let e of enemies) {
     if (Math.abs(e.x-camX)>W/(2*worldZoom())+e.s || Math.abs(e.y-camY)>H/(VIEW_Y*worldZoom())+e.s) continue;
     if (e.boss) {
@@ -1011,6 +1015,7 @@ function saveProfile() {
 }
 function emptyRun() {
   return {
+    tech:[0,0,0],picks:0,nextArc:0,arcs:[],tipAt:-1,priority:true,
     elapsed: 0,
     batteryAt: 32,
     coins: 0,
@@ -1417,7 +1422,7 @@ function renderWeaponHud() {
   }
 }
 function setPaused(v) {
-  if (warp || !inSortie || hp <= 0 || pendingAd) return false;
+  if ($("tech").open || warp || !inSortie || hp <= 0 || pendingAd) return false;
   paused = !!v;
   stopInput();
   $("pausePanel").hidden = !paused;
@@ -1458,10 +1463,10 @@ function updateMounts(dt, nearest, safe) {
         closest = d;
       }
     }
-    if (priority && (!bossLock || priority.boss)) bossLock = priority;
+    if (run.priority && priority && (!bossLock || priority.boss)) bossLock = priority;
     // Stagger paired mounts. Only committed mixed-target shots consume a turn.
     m.turn ??= (i * 3) % 5;
-    const target = priority && (!escort || m.turn < 3) ? priority : escort;
+    const target = priority && (!escort || (run.priority && m.turn < 3)) ? priority : escort;
     let a = target
       ? Math.atan2(target.y - p.y, target.x - p.x)
       : angle - Math.PI / 2;
@@ -1498,6 +1503,7 @@ function updateMounts(dt, nearest, safe) {
           origin: { x: ox, y: oy },
           radius: def.radius,
         });
+        if(id==="gun")spread(bullets.at(-1),a);
       }
     }
   });
@@ -1532,6 +1538,8 @@ function launchSortie() {
   warp = null;
   paused = false;
   $("wreckNote").textContent = "Revive at full strength or keep 50% gold (rounded down) and all collected cores.";
+  $("activeTech").textContent="";
+  run.training=!story&&!demoLevel&&profile.sorties===0&&kind==="fighter"&&!profile.veteran;
   profile.sorties++;
   saveProfile();
   resetSector();
@@ -1582,6 +1590,7 @@ function finishSortie(reason) {
         cleared = ships[rule.ship].name.split(" ")[0] + " · BOSS GOAL MET";
       }
     }
+  run.tech=[0,0,0];run.arcs=[];
   receipt = { cleared, dead, gold: coins, lost: run.coins - coins, cores, doubled: false };
   profile.coins += coins;
   profile.cores += cores;
