@@ -173,7 +173,8 @@ function writeUpgrade(i, boost, random = Math.random) {
     return false;
   }
   refreshHangar();
-  playSfx(won ? "forge" : "fault");
+  if(!won)playSfx("fault");
+  else if(![10,20].includes(currentTrack(i).lv))playSfx(i===-1?"forge":"install");
   const surface = document.querySelector(".heroShip");
   surface.classList.remove("forged", "fault");
   void surface.offsetWidth;

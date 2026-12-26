@@ -262,6 +262,7 @@ function choose(k) {
     return false;
   }
   refreshHangar();
+  if(!before.owned[k])playSfx("unlock");
   return true;
 }
 function openHangar() {
@@ -346,7 +347,7 @@ function damage(e, d, depth=0) {
         : e.elite
           ? BALANCE.elite.xp
           : BALANCE.normal.xp;
-    burst(e.x, e.y, e.boss ? 2.5 : e.mini ? 1.6 : 1, depth ? "chain" : e.elite ? "elite" : undefined);
+    burst(e.x, e.y, e.boss ? 2.5 : e.mini ? 1.6 : 1, e.boss ? "capital" : depth ? "chain" : e.elite ? "elite" : undefined);
     if (e.raider) raiderDown(e);
     else if(cache)spawnLoot(e);
     volatileDeath(e,depth);
@@ -2075,6 +2076,7 @@ function unlockAudio() {
       audioMaster = audioCtx.createDynamicsCompressor();
       masterGain = audioCtx.createGain();
       setupMix();
+      decodeSamples();
       masterGain.connect(audioCtx.destination);
       syncGain();
       audioNoise = audioCtx.createBuffer(
@@ -2140,7 +2142,7 @@ function playSfx(id) {
       missile: 0.16,
       laser: 0.14,
       acquire: 2, chain: .16, elite: .14,
-      boom: 0.08,
+      boom: 0.145,
       bossBoom: 0.25,
       hit: 0.12,
       shield: 0.14,
@@ -2155,12 +2157,14 @@ function playSfx(id) {
   if (now - (lastSfx[id] ?? -100) < gap) return;
   lastSfx[id] = now;
   classify(id);
-  emitSound(id);
+  if(!playSample(id))emitSound(id);
   route="Impact";rank=2;
 }
 function emitSound(id) {
   const now=audioCtx.currentTime;
   switch (id) {
+    case "capital": return emitSound("bossBoom");
+    case "install": case "unlock": return emitSound("forge");
     case "warp":
       layer(72,620,.84,.095,"sine");
       layer(1250,68,1.47,.06,"triangle",true);
@@ -2285,7 +2289,7 @@ function toggleSound() {
   syncSoundUI();
   if (sfxOn) {
     unlockAudio();
-    playSfx("ui");
+    if(audioCtx)audioCtx.resume().then(()=>playSfx("ui")).catch(()=>{});
   }
 }
 $("portSound").onclick = toggleSound;
@@ -2296,8 +2300,11 @@ document.addEventListener("pointerdown", unlockAudio, { passive: true });
 document.addEventListener("keydown", unlockAudio);
 document.addEventListener("touchend", unlockAudio,{passive:true});
 document.addEventListener("click", (e) => {
-  if (e.target?.closest?.("button:not(:disabled)")) playSfx("ui");
-});
+  if(!e.target?.closest?.("button:not(:disabled)")||!sfxOn||pendingAd)return;
+  unlockAudio();
+  if(audioCtx?.state==="running")playSfx("ui");
+  else audioCtx?.resume().then(()=>playSfx("ui")).catch(()=>{});
+},true);
 document.addEventListener("visibilitychange", () => {
   if (audioCtx) (document.hidden ? audioCtx.suspend() : audioCtx.resume()).catch(() => {});
 });

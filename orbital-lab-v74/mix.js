@@ -91,12 +91,12 @@ function scoreTick(now){
 }
 const groups={
  Weapon:"gun missile laser drive",Alert:"hullLow alarm lock contact acquire",
- Reward:"pickup rare forge evolve charge fault cascade extracted",UI:"ui"
+ Reward:"pickup rare forge unlock install evolve charge fault cascade extracted",UI:"ui"
 };
 function classify(id){
  route="Impact";
  for(const k in groups)if(groups[k].split(" ").includes(id)){route=k;break}
- rank=route==="Alert"?5:/^(rupture|collapse|cascade|bossBoom|warp|lost|extracted)$/.test(id)?4:
+ rank=route==="Alert"?5:/^(capital|evolve|unlock|rupture|collapse|cascade|bossBoom|warp|lost|extracted)$/.test(id)?4:
   route==="Reward"?2:/^(plink|boom|chain)$/.test(id)?1:3;
  if(volume>0&&rank>=4&&audioCtx.currentTime>=lastDuck){
   const t=audioCtx.currentTime;lastDuck=t+.3;
@@ -108,10 +108,59 @@ function classify(id){
   }
  }
 }
-function admit(){
+function admit(priority=rank){
  if(liveVoices.size<16)return true;
- let victim,lowest=rank;
+ let victim,lowest=priority;
  for(const [o,k] of liveVoices)if(k<lowest){lowest=k;victim=o}
  if(!victim)return false;
  victim.stop();liveVoices.delete(victim);voices=liveVoices.size;return true
+}
+
+// Fetch the small audition assets once. Decode on the existing gesture-unlocked context.
+const samples = {
+  ui:["A3",.96], gun:["B2",.49], missile:["C2",.64], plink:["D2",.37],
+  boom:["E3",.40], capital:["F3",1.02], forge:["G3",.82], fault:["H3",.88],
+  evolve:["I2",.99], unlock:["J3",.95], pickup:["K1",.56], rare:["L1",.86],
+  install:["M2",.78]
+};
+const sampleBank=new Map();
+for(const [id,[file]] of Object.entries(samples)){
+  const bytes=fetch("sfx/"+file+".mp3").then(r=>{
+    if(!r.ok)throw Error(r.status);
+    return r.arrayBuffer();
+  }).catch(()=>null);
+  sampleBank.set(id,{bytes});
+}
+function decodeSamples(){
+  for(const entry of sampleBank.values()){
+    entry.ready=entry.bytes.then(buf=>buf && audioCtx.decodeAudioData(buf))
+      .catch(()=>null).then(buf=>{entry.buffer=buf;entry.bytes=null;return buf});
+  }
+}
+function sampleVoice(id,buffer,bus,priority){
+  if(!sfxOn||!volume||pendingAd||document.hidden||audioCtx.state!=="running"||!admit(priority))return;
+  const src=audioCtx.createBufferSource(), gain=fader(mix[bus],samples[id][1]);
+  src.buffer=buffer;
+  src.connect(gain);
+  src.onended=()=>{
+    liveVoices.delete(src);voices=liveVoices.size;
+    src.disconnect();gain.disconnect();
+  };
+  // The review player includes a 50 ms pre-roll and 100 ms of trailing silence.
+  src.start(0,.048,buffer.duration-.138);
+  liveVoices.set(src,priority);voices=liveVoices.size;
+}
+function playSample(id){
+  const entry=sampleBank.get(id);
+  if(!entry || entry.buffer===null)return false;
+  const bus=route, priority=rank;
+  if(entry.buffer)sampleVoice(id,entry.buffer,bus,priority);
+  else {
+    const requested=performance.now();
+    entry.ready.then(buffer=>{
+      if(buffer && performance.now()-requested<(id==="ui"?450:180))
+        sampleVoice(id,buffer,bus,priority);
+    });
+  }
+  return true;
 }
