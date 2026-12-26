@@ -293,7 +293,7 @@ function plating(k, tier) {
     h = spec.box[3] * spec.scale * spec.depth;
   g.imageSmoothingQuality = "high";
   g.drawImage(
-    tierIndex[k] >= 3
+    tierIndex[k]>=5 ? imgs.war : tierIndex[k] >= 3
       ? imgs.shipyard
       : k === "bomber"
         ? imgs.raptor

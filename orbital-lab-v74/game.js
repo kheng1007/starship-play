@@ -15,6 +15,7 @@ const assetData = Object.fromEntries(
     "plume",
   ].map((n) => [n, "art/" + n + ".webp"]),
 );
+assetData.war="art/war.webp";
 assetData.orbit = "art/globe0.webp";
 assetData.galactic = "art/galactic.webp";
 assetData.space = "art/reach.webp";
@@ -44,8 +45,10 @@ const BALANCE = {
   elite: Rules.elite,
   boss: { hp: Rules.bossHP[3], damage: 46, xp: 850 },
 };
+expandFleet();
 const tierIndex = Object.fromEntries(names.map((k, i) => [k, i]));
 const ships = {
+ ...Object.fromEntries(heavyFleet.map(h=>[h.key,h])),
   fighter: {
     name: "AEGIS · F1",
     doctrine: "INTERCEPTOR   /   Fast turns and acceleration for close passes.",
@@ -398,7 +401,7 @@ function update(dt) {
   let f =
     1 -
     Math.exp(
-      -(m > 0.001 ? { fighter: 16, bomber: 8, cruiser: 5.5,lance:12,siege:4.6 }[kind] : 19) * dt,
+      -(m > 0.001 ? { fighter: 16, bomber: 8, cruiser: 5.5,lance:12,siege:4.6 }[kind] || st.turn : 19) * dt,
     );
   vx += ((m ? (x / m) * speed : 0) - vx) * f;
   vy += ((m ? (y / m) * speed : 0) - vy) * f;
@@ -906,7 +909,7 @@ let inSortie = false,
   extractUntil = 0,
   sortieCount = 0;
 const SAVE_KEY =
-    "rc74." + "starship.evolution.v73" + (sandboxAds ? ".sim" + (demoLevel || "") : ""),
+    "war8." + "starship.evolution.v73" + (sandboxAds ? ".sim" + (demoLevel || "") : ""),
   BACKUP = SAVE_KEY + ".backup",
   LEGACY_KEYS = ["v671", "v67", "v66", "v65.art", "v65", "v64"].flatMap((x) => [
     "starship.evolution." + x,
@@ -924,6 +927,7 @@ const BASE_STATS = Object.fromEntries(
     Object.entries(tierIndex).map(([k, i]) => [k, BALANCE.shipDamage[i]]),
   ),
   FIXED = {
+    ...Object.fromEntries(heavyFleet.map(h=>[h.key,h.slots])),
     fighter: ["gun", "gun", "shield"],
     bomber: ["gun", "gun", "missile", "shield"],
     cruiser: ["gun", "gun", "missile", "laser", "shield"],
@@ -983,7 +987,9 @@ let profile = readProfile(),
   paused = false,
   loot = [],
   boss = null;
+let story=null;
 function saveProfile() {
+  if(story)return true;
   try {
     let raw = JSON.stringify(profile);
     if (!validProfile(profile)) throw Error("invalid profile");
@@ -1132,7 +1138,7 @@ function refreshHangar() {
         ? "ACTIVE  ·  LV "+profile.hull[k]
         : "OWNED  ·  LV "+profile.hull[k]
       : (permits(k).ready ? "BUY " : "") + price(spec.gold, spec.cores);
-    $(k + "Img").hidden = k !== kind;
+    $(k + "Img").hidden = true;
   }
   $("wallet").innerHTML =
     "<span>LV " +
@@ -1147,7 +1153,7 @@ function refreshHangar() {
     records().length +
     "/4   ·   FLEET  " +
     names.filter((k) => profile.owned[k]).length +
-    "/5   ›";
+    "/10   ›";
   $("saveStatus").textContent = loadNotice;
   let st = ships[kind],
     power = Math.round(

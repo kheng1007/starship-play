@@ -1,0 +1,1 @@
+V8 | A registry + copy-on-import. B sortie-only tech, onboarding and yields. C atlas, war zones and disposable story profile. D controls, payload verification and browser acceptance. Test persistence boundaries, simulated journeys, performance and screenshots. Two passes.

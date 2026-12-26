@@ -83,7 +83,7 @@ const Rules = (() => {
       target: lv + 1,
       gold:
         Math.ceil(
-          (scale * prices[lv - 1] * economy[ship] * (hull ? 1.25 : 1)) / 5,
+          (scale * prices[lv - 1] * (economy[ship] ?? heavyFleet[ship-5].cost) * (hull ? 1.25 : 1)) / 5,
         ) * 5,
       cores: [10, 13, 16, 19, 20].includes(lv + 1)
         ? (lv >= 18 ? 7 : lv >= 15 ? 4 : lv >= 12 ? 2 : 1) * (ship + 1)
