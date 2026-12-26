@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"
+    />
+    <title>
+      Starship Evolution · V8.0 · The Final War
+    </title>
+    <link rel="icon" href="art/core.svg" />
+    <link rel="stylesheet" href="deck.css" />
+    <link rel="stylesheet" href="interface.css" />
+    <link rel="stylesheet" href="navigation.css" />
+    <link rel="stylesheet" href="meridian.css" />
+    <link rel="stylesheet" href="flight.css" />
+  <link rel="stylesheet" href="war.css"></head>
+  <body>
+    <canvas id="field"></canvas
+    ><canvas id="flightDeck" hidden aria-hidden="true"></canvas>
+    <div class="hud" id="combatHud">
+      <div class="portStack">
+      <div class="stats">
+        <div class="kicker">STARSHIP EVOLUTION</div>
+        <div class="pilotBadge">
+          <img id="pilotImg" alt="" /><span id="pilotLevel">01</span>
+        </div>
+        <div class="name" id="shipName">AEGIS · F1</div>
+        <div class="type" id="shipType">INTERCEPTOR / LIGHT HULL</div>
+        <div class="hptext"><span>HULL</span><span id="hptext">100%</span></div>
+        <div class="meter hull"><i id="hpbar"></i></div>
+        <div class="hptext">
+          <span>SHIELD</span><span id="shieldText">100%</span>
+        </div>
+        <div class="meter shield"><i id="shieldBar"></i></div>
+        <div class="hptext xpLabel">
+          <span id="levelText">LV 01</span><span id="xpText">0 / 100 XP</span>
+        </div>
+        <div class="meter xp"><i id="xpBar"></i></div>
+        <div id="weaponSummary" class="weaponSummary"></div>
+      </div>
+        <button id="priority">BOSS LOCK · ON</button><button hidden id="skipStory">SKIP ›</button><span id="activeTech"></span><div id="haul" hidden></div>
+        <div id="signal" hidden></div>
+      </div>
+      <div class="command">
+      <div class="hunt">
+        <div id="huntStatus">KEPLER REACH</div>
+        <b id="flightTime">00:00</b><small id="huntDetail">HUNT IN 03:00</small>
+        <div id="bossBar" hidden>
+          <span>IRONWING</span>
+          <div><i id="bossHp"></i></div>
+        </div>
+      </div>
+      <div class="toast" id="toast"></div>
+      </div>
+      <div class="starboard">
+      <div class="top">
+        <div class="kicker">RECOVERED LOOT</div>
+        <strong id="kills"></strong><button id="pauseBtn" aria-label="Pause">PAUSE</button>
+      </div>
+      <div class="map" role="button" tabindex="0" aria-label="Track next boss" title="Tap to cycle navigation target">
+        <div class="kicker">TACTICAL / N ↑</div>
+        <canvas id="radar" width="224" height="224"></canvas>
+      </div>
+        <div id="course"></div>
+        <small id="risk"></small><div id="routeGate"><span></span><b></b></div>
+      </div>
+    </div>
+    <div id="joy" class="joy"><div class="knob"></div></div>
+    <div class="boost">
+      <b id="boosttext">BOOST 4.0s</b><span id="driveHint">HOLD TO BOOST</span>
+      <div class="boostbar"><i id="boostbar"></i></div>
+    </div>
+    <div class="note"><span id="weaponHud"></span></div>
+    <div id="hangar" class="hangar" hidden>
+      <div class="starport" id="starport">
+        <header class="portHead">
+          <svg viewBox="0 0 50 44" width="42" fill="currentColor">
+            <path
+              d="M25 0 46 37 25 24 4 37Z M0 36 12 11 16 11 6 30ZM50 36 38 11 34 11 44 30ZM25 29 34 36 25 43 16 36Z"
+            />
+          </svg>
+          <div class="brand">STARSHIP <b>EVOLUTION</b></div>
+          <div id="wallet"></div>
+          <button id="replay">PROLOGUE</button><button id="settings" aria-label="Audio settings">
+            <svg
+              width="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M2 6h20M2 12h20M2 18h20" />
+              <path stroke-width="5" d="M7 3v6m10 0v6M8 15v6" />
+            </svg>
+          </button>
+        </header>
+        <section class="stage">
+          <div class="identity">
+            <div class="kicker" id="shipClass"></div>
+            <h1 id="heroName"></h1>
+            <div id="powerReadout"></div>
+            <button id="viewForms">EVOLUTION ›</button>
+          </div>
+          <div class="heroShip">
+            <canvas id="model" width="820" height="820" hidden></canvas>
+            <img id="lanceImg" alt="" hidden><img id="siegeImg" alt="" hidden><img id="fighterImg" alt="Fighter" /><img
+              id="bomberImg"
+              alt="Bomber"
+              hidden
+            /><img id="cruiserImg" alt="Cruiser" hidden />
+          </div>
+          <div class="telemetry">
+            <div id="shipReadout"></div>
+            <button id="hullUpgrade"></button>
+          </div>
+          <div class="route">
+            <button id="sectorBtn">
+              <span class="kicker">SECTOR 01</span> KEPLER REACH
+            </button>
+            <button
+              id="sectorProgress"
+              aria-label="Sector records and next goal"
+            ></button>
+          </div>
+          <div id="sortieReport" role="status"></div>
+        </section>
+        <section class="armory">
+          <nav>
+            <button id="fleetTab">FLEET</button
+            ><button id="equipTab">EQUIPMENT</button>
+          </nav>
+          <div id="fleetPage">
+            <div class="shipChoices">
+              <button id="fighterSelect" class="shipChoice">
+                <img id="fighterThumb" alt="" /><span
+                  >AEGIS F1<small>FIGHTER · 3 SLOTS</small
+                  ><em id="fighterState"></em
+                ></span></button
+              ><button id="bomberSelect" class="shipChoice">
+                <img id="bomberThumb" alt="" /><span
+                  >RAPTOR B1<small>BOMBER · 4 SLOTS</small
+                  ><em id="bomberState"></em
+                ></span></button
+              ><button id="cruiserSelect" class="shipChoice">
+                <img id="cruiserThumb" alt="" /><span
+                  >VANGUARD C1<small>CRUISER · 5 SLOTS</small
+                  ><em id="cruiserState"></em
+                ></span>
+              </button>
+<button id="lanceSelect" class="shipChoice"><img id="lanceThumb" alt=""><span>VEGA L4<small>PRECISION · 4 SLOTS</small><em id="lanceState"></em></span></button>
+<button id="siegeSelect" class="shipChoice"><img id="siegeThumb" alt=""><span>ATLAS S5<small>SIEGE · 5 SLOTS</small><em id="siegeState"></em></span></button>
+            </div>
+          </div>
+          <div id="equipPage" hidden>
+            <div id="weaponSlots" class="slotGrid"></div>
+            <div id="itemDetail" class="itemDetail"></div>
+          </div>
+          <button class="gold" id="close">LAUNCH <span>❯❯</span></button>
+        </section>
+      </div>
+    </div>
+    <dialog id="sound">
+      <div class="kicker">STARPORT &nbsp; / &nbsp; SETTINGS</div>
+      <h2>FLIGHT AUDIO</h2>
+      <label
+        >VOLUME
+        <input
+          type="range"
+          min="0"
+          max="100"
+          aria-label="Effects volume" /><output></output></label
+      ><button id="portSound"></button>
+      <button class="gold" onclick="this.parentElement.close()">DONE</button>
+      <a href="sfx/index.html" target="_blank" rel="noopener" style="color:#90baca;font-size:11px">SFX CREDITS</a>
+      <p id="saveStatus"></p>
+    </dialog>
+    <div id="resultPanel" class="overlay" hidden>
+      <div class="resultCard">
+        <img id="reportHull" alt="" />
+        <div class="kicker">SORTIE REPORT &nbsp; / &nbsp; <span class="sectorName">KEPLER REACH</span></div>
+        <h2 id="resultTitle"></h2>
+        <div id="resultStats"></div>
+        <div id="routeReward" hidden></div><div id="resultLoot"></div>
+        <div id="adHint" class="loadoutHint"></div>
+        <button id="double" hidden></button
+        ><button id="returnPort">HANGAR</button><button id="again" class="gold">FLY AGAIN</button>
+      </div>
+    </div>
+    <div id="pausePanel" class="overlay" hidden>
+      <div class="resultCard">
+        <div class="kicker"><span class="sectorName">KEPLER REACH</span> &nbsp; / &nbsp; STANDBY</div>
+        <h2>FLIGHT PAUSED</h2>
+        <p>
+          Steer with the stick or WASD. Weapons fire automatically. Tap radar to track bosses. Fly into the cyan rift after 5s without hull damage.<br>
+          Hold the sky or Space to boost. <b>4s fuel · 10s refill · 3s lock when empty.</b> Signals offer repairs or an elite bounty.
+        </p>
+        <label
+          >VOLUME
+          <input
+            type="range"
+            min="0"
+            max="100"
+            aria-label="Effects volume" /><output></output></label
+        ><button id="resumeBtn" class="gold">RESUME</button
+        ><button id="pauseSound" class="audioToggle" aria-pressed="true">
+          SFX ON
+        </button>
+      </div>
+    </div>
+    <div class="rotate">
+      ROTATE YOUR DEVICE<small>Landscape flight only</small>
+    </div>
+    <div class="loading" id="loading">INITIALIZING FLIGHT DECK</div>
+    <div id="testFlag" hidden>TEST · SEPARATE SAVE</div>
+    <dialog id="forge" aria-label="Hull upgrade">
+      <div class="kicker">SHIPYARD / HULL</div>
+      <div id="hullOffer" class="itemDetail"></div>
+      <div id="forgeStatus" role="status"></div>
+      <button onclick="this.parentElement.close()">BACK</button>
+    </dialog>
+    <dialog id="testAd">
+      <div class="kicker">LOCAL TEST · NO COMMERCIAL AD</div>
+      <h2>Simulate reward?</h2>
+      <button id="skip">SKIP</button><button id="simulate">COMPLETE</button>
+    </dialog>
+    <dialog id="wreck">
+      <div class="kicker">EMERGENCY SYSTEMS</div>
+      <h2>HULL BREACH</h2>
+      <p id="wreckNote"></p>
+      <button id="bank">TAKE SALVAGE</button><button id="revive"></button>
+    </dialog>
+    <dialog id="permit">
+      <div class="permitBody">
+        <div>
+          <h2 id="permitName"></h2>
+          <img id="permitPic" alt="" />
+        </div>
+        <div id="requirements"></div>
+      </div>
+      <div class="choices">
+        <button onclick="this.closest('dialog').close()">BACK</button
+        ><button id="acquire"></button>
+      </div>
+    </dialog>
+    <dialog id="records">
+      <div class="kicker"><span class="sectorName">KEPLER REACH</span> &nbsp; / &nbsp; FLIGHT LOG</div>
+      <h2>SECTOR RECORDS</h2>
+      <div id="trophies"></div>
+      <div id="hangarCount"></div>
+      <button id="nextGoal"></button>
+      <button onclick="this.closest('dialog').close()">BACK</button>
+    </dialog>
+    <dialog id="forms">
+      <div class="kicker">HULL EVOLUTION</div>
+      <h2 id="seriesName"></h2>
+      <div id="series"></div>
+      <p>
+        <b id="doctrine"></b><br />
+        Upgrade your hull and weapons separately. Recover Gold from enemies and
+        Star Cores from bosses.
+      </p>
+      <button onclick="this.closest('dialog').close()">BACK</button>
+    </dialog>
+    <script src="systems.js"></script>
+    <script src="rules.js"></script>
+    <script src="rewards.js"></script>
+    <script src="progression.js"></script>
+    <script src="craft.js"></script>
+    <script src="sector.js"></script>
+    <script src="operations.js"></script>
+    <dialog id="atlas" aria-labelledby="chartTitle">
+      <div class="cosmos"></div>
+      <div class="navConsole">
+        <header class="navHeader">
+          <button id="goBack"></button>
+          <h2 id="chartTitle">GALACTIC <span>NAVIGATION</span></h2>
+          <div id="chartPilot"></div>
+        </header>
+        <div class="starView">
+          <div class="orbitGrid"></div>
+          <div class="lens">
+            <svg viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="none" id="lanes"></svg>
+            <div id="routes" role="group" aria-label="Sector preview"></div>
+          </div>
+          <span class="compass" aria-hidden="true">N</span>
+        </div>
+        <section class="readPanel" aria-live="polite">
+          <div id="sectorBanner"></div>
+          <div id="sectorIndex"></div><h3 id="destination"></h3>
+          <div id="intel"></div>
+          <small id="routeError" role="alert"></small>
+          <button class="gold" id="plot"></button>
+        </section>
+      </div>
+    </dialog>
+    <script src="navigation.js"></script>
+    <script src="drydock.js"></script>
+    <script src="artillery.js"></script>
+    <script src="meridian.js"></script>
+    <script src="director.js"></script>
+    <script src="flight.js"></script>
+    <script src="rift.js"></script>
+    <script src="mix.js"></script>
+    <script src="fleet.js"></script><dialog id="opening" class="war">
+ <small>STARSHIP EVOLUTION　/　08</small>
+ <h1>THE FINAL WAR</h1>
+ <p>LAST SUN　/　39s</p>
+ <div>Command ETERNITY in the fleet’s last stand.<br>Steer with the stick or WASD. Weapons fire automatically.</div>
+ <button class="gold" id="enter">TAKE COMMAND</button><button id="bypass">SKIP ›</button>
+ </dialog>
+ <dialog id="epilogue" class="war"><small>ETERNITY　/　SIGNAL LOST</small><h2>THE WAR IS NOT OVER.</h2>REBUILD YOUR FLEET.</dialog>
+ <dialog id="tech" class="war"></dialog><script src="war.js"></script><script src="game.js"></script>
+    <script src="settlement.js"></script>
+  </body>
+</html>
