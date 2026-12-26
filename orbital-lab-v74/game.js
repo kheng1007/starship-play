@@ -151,7 +151,7 @@ function scaleBuffer() {
   dpr = Math.min(
     devicePixelRatio || 1,
     1.7,
-    Math.max(0.82, Math.sqrt([610000, 435000, 310000][quality] / (W * H))),
+    quality===2?.66:Math.max(0.82, Math.sqrt([610000, 435000][quality] / (W * H))),
   );
   cv.width = Math.round(W * dpr);
   cv.height = Math.round(H * dpr);
@@ -379,7 +379,7 @@ function update(dt) {
   }
   t += dt;
   run.elapsed += dt;if(story&&storyStep())return;
-  if(!story && run.elapsed>=[30,90][run.picks]){chooseTech();return}
+  if(!story && run.elapsed>=[run.training?10:30,90][run.picks]){chooseTech();return}
   briefing();
   impactShake = Math.max(0, impactShake - dt * 13);
   rings = rings.filter((r) => (r.age += dt) < 0.48);
@@ -698,13 +698,22 @@ function skyPlate(bg, w, h) {
   }
   return sky;
 }
+let skyCache,skyTime=-1;
 function draw() {
   if(warp){drawJump();return;}
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  horizon();
-  drawParallax();
+  const cheap=quality===2;
+  if(cheap&&skyCache&&skyCache.width===cv.width&&skyCache.height===cv.height&&t-skyTime<.135){
+    c.drawImage(skyCache,0,0,W,H);
+  }else{
+    horizon();drawParallax();depthField(false);warSky();
+    if(cheap){
+      skyCache??=document.createElement("canvas");
+      if(skyCache.width!==cv.width||skyCache.height!==cv.height){skyCache.width=cv.width;skyCache.height=cv.height}
+      skyCache.getContext("2d").drawImage(cv,0,0);skyTime=t;
+    }
+  }
   const kick=lowMotion.matches?0:impactShake*(impactShake>2.3?1:.32);
-  depthField(false);warSky();
   c.save();
   c.translate(
     W / 2 + Math.sin(t * 91) * kick,
@@ -762,13 +771,14 @@ function draw() {
   const detail = detailLayer();
   renderCraft(detail);
   drawBeams(c);
-  drawBeams(detail, true);
+  if(!cheap)drawBeams(detail, true);
   drawShield3D(st, detail);
   damageTrail(detail,st);
-  drawExhaustTrails();
+  if(!cheap)drawExhaustTrails();
   drawTargetMarker();
   drawShots(false);
   for (let f of fx) {
+    if(cheap&&f.kind==="spark"&&f.age>.08)continue;
     if (
       Math.abs(f.x - camX) > W / (2 * Z) + 230 ||
       Math.abs(f.y - camY) > H / Z + 180
@@ -829,7 +839,7 @@ function draw() {
   drawCombatFeedback();
   c.save();
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  depthField(true);
+  if(!cheap)depthField(true);
   c.restore();
   drawShots(true, detail);
   c.restore();
@@ -913,7 +923,7 @@ let inSortie = false,
   extractUntil = 0,
   sortieCount = 0;
 const SAVE_KEY =
-    "war8." + "starship.evolution.v73" + (sandboxAds ? ".sim" + (demoLevel || "") : ""),
+    "rc81." + "starship.evolution.v73" + (sandboxAds ? ".sim" + (demoLevel || "") : ""),
   BACKUP = SAVE_KEY + ".backup",
   LEGACY_KEYS = ["v671", "v67", "v66", "v65.art", "v65", "v64"].flatMap((x) => [
     "starship.evolution." + x,
@@ -1396,6 +1406,13 @@ function updateHuntHUD() {
     focus.hp<focus.max*(profile.sector?.52:.48)?"OVERDRIVE":"PURSUIT  /  "+Math.round(distanceTo(focus))+" m":
     run.bossKilled?"RETURN VIA RIFT":"HUNT IN "+fmtTime(Math.max(0,180-run.elapsed))+" · MINI "+run.miniKills+"/3");
   if(story)readout("huntDetail",run.elapsed>=32?"CORE BREACH  /  "+Math.max(0,Math.ceil(37-run.elapsed))+"s":"PROLOGUE  /  "+Math.ceil(39-run.elapsed)+"s");
+  if(!story&&!focus&&!run.hunted){
+    const goal=run.bossKilled||distanceTo(gate)<400&&!gate.lock?"EXTRACT YOUR CARGO":
+      run.warned?"BOSS APPROACHING":run.elapsed<10&&!loot.length?"DESTROY ENEMIES":
+      loot.length&&!run.coins?"COLLECT GOLD":!gate.lock&&run.coins&&(run.elapsed%20<5||run.miniKills)?"RIFT AVAILABLE":
+      run.elapsed<20?"DESTROY ENEMIES":"HUNT MINI BOSS";
+    readout("huntStatus",goal);
+  }
   const bar=$("bossBar");
   if(bar.hidden===!!focus)bar.hidden=!focus;
   if(focus){
@@ -1516,7 +1533,7 @@ function launchSortie() {
     .getAnimations()
     .forEach((a) => a.cancel());
   stopInput();
-  framing=hullFraming(); Z=viewBase*framing; shockTime=-10; haulUntil=0; $("haul").hidden=true;
+  skyTime=-1;framing=hullFraming(); Z=viewBase*framing; shockTime=-10; haulUntil=0; $("haul").hidden=true;
   px = py = camX = camY = vx = vy = angle = bank = 0;
   energy = DRIVE.capacity;
   lock = thrust = fire = 0;

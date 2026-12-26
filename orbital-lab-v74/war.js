@@ -1,24 +1,25 @@
 const protocols=[
- ["SCATTER","╲│╱","Twin side shots · ±12°",["20% each","30% each"]],
- ["PIERCE","≋➤","Rounds pass through armor",["1 extra hit · 50%","2 extra hits · 40%"]],
- ["ARC","ϟ","Chain lightning · 1s relay",["2 targets · 20% DPS","3 targets · 20% DPS"]]
+ ["SCATTER","Two side rounds · ±12°",["20% each","30% each"]],
+ ["PIERCE","Armor penetration",["1 extra hit × 50%","2 extra hits × 40%"]],
+ ["ARC","Chain · 1s cooldown",["2 ships × 20% DPS","3 ships × 20% DPS"]]
 ];
 function chooseTech(){
  stopInput();paused=true;
  const menu=$("tech");
- menu.innerHTML='<small>FIELD RESEARCH　/　'+(run.picks+1)+' OF 2　·　THIS SORTIE ONLY</small><h2>TACTICAL OVERDRIVE</h2><div class="cards"></div>';
- for(const [i,[name,icon,hint,scale]] of protocols.entries()){
+ menu.innerHTML='<header><h2>TACTICAL OVERDRIVE</h2><small>CHOOSE ONE　/　SORTIE ONLY　 0'+(run.picks+1)+' — 02</small></header><div class="cards"></div>';
+ for(const [i,[name,hint,scale]] of protocols.entries()){
   const b=document.createElement("button"),n=run.tech[i];
-  b.innerHTML='<i>'+icon+'</i><strong>'+name+'　'+(n?'II':'I')+'</strong><span>'+hint+'</span><b>'+scale[n]+'</b>';
+  b.innerHTML='<div class="illustration"></div><strong>'+name+' <em>'+(n?'II':'I')+'</em></strong><span>'+hint+'</span><b>'+(n?'<del>'+scale[0]+'</del> → ':'')+scale[n]+'</b>';
   b.onclick=()=>{
    if(!menu.open)return;
    run.tech[i]++;run.picks++;menu.close();paused=false;last=performance.now();
    playSfx("forge");say(name+" "+run.tech[i]+" ONLINE");
    $("activeTech").textContent=run.tech.map((v,i)=>v?protocols[i][0]+" "+v:"").filter(Boolean).join(" · ");
+   if(!lowMotion.matches)$("toast").animate([{background:"#fff6bd",color:"#102030"},{background:"#092136aa"}],350);
   };
   menu.querySelector(".cards").append(b);
  }
- menu.oncancel=e=>e.preventDefault();menu.showModal();
+ menu.oncancel=e=>e.preventDefault();menu.showModal();menu.focus();
 }
 function spread(b,a){
  if(!run.tech[0])return;
@@ -52,7 +53,7 @@ function drawArc(){
 }
 function briefing(){
  if(run.training){
-  for(const [time,msg] of [[0,"STEER · AUTO-FIRE IN RANGE"],[10,"MOVE TOWARD RED CONTACTS"],[20,"SWEEP UP GOLD · HOLD BOOST"],[26,"RESEARCH ONLINE IN 4s"],[40,"CYAN RIFT · 5s WITHOUT HULL DAMAGE"],[55,"HUNT RAZOR · EXTRACT TO EARN RAPTOR CLEARANCE"]]){
+  for(const [time,msg] of [[0,"MOVE · WEAPONS FIRE AUTOMATICALLY"],[4,"SWEEP OVER GOLD TO COLLECT"],[8,"TECH READY IN 2s"],[15,"HOLD BOOST TO EVADE"],[23,"TAP RADAR · HUNT RAZOR"],[36,"CYAN RIFT · 5s WITHOUT HULL DAMAGE"],[55,"EXTRACT TO KEEP ALL GOLD"]]){
    if(run.elapsed>=time&&time>run.tipAt){run.tipAt=time;say(msg)}
   }
  }
@@ -168,7 +169,7 @@ function endStory(skip){
  if(skip)deploy();
  else{
   $("epilogue").showModal();
-  setTimeout(()=>{$("epilogue").close();deploy()},2350);
+  setTimeout(()=>{$("epilogue").close();deploy()},1600);
  }
 }
 function bindWar(){

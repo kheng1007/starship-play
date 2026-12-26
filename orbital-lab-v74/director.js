@@ -34,7 +34,7 @@ function beginBattlefield() {
     nextBass: 0,
   };
   resetInstruments();
-  if(run.training){deploy(1,2,-1.57);return}
+  if(run.training){enemies.push(enemy(0,-557),enemy(-90,-666));return}
   for (let i = 0; i < 3; i++) {
     if (director.starter) deploy(i % 2, i === 1 ? 4 : 3, (i - 1) * 1.15);
     else deploy(i === 0 ? 0 : i === 1 ? 1 : 3, 4, i * 2.1 - 0.9);
@@ -145,7 +145,7 @@ function directorRadius() {
 }
 function patrolTarget(time, phase) {
   if(story)return 26;
-  if(run.training&&time<60)return time<10?2:time<20?4:Math.round(5+9*(time-20)/40);
+  if(run.training&&time<60)return time<10?2:time<20?7:Math.round(8+6*(time-20)/40);
   const base = [11, 16, 23, 31, 38][phase] +
     (profile.sector ? 1 : 0) +
     (profile.hull[kind] >= 10 && phase > 0 ? 1 : 0);
@@ -205,7 +205,7 @@ function patrol(dt) {
     run.training&&time<20?front:front + ((d.wave % 3) - 1) * 1.15,
   );
   if (!count) deploy(1, Math.min(3, gap), front);
-  d.next = t + (story?.57:moving ? 1.65 : 2.15) - phase * 0.17;
+  d.next = t + (run.training&&time<30?1.05:story?.57:moving ? 1.65 : 2.15) - phase * 0.17;
 }
 // Move as a unit, dissolve at weapons range, regroup on a retreat. Keep a gate lane open.
 function steer(e, dt, dist) {

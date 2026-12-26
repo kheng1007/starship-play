@@ -701,7 +701,7 @@ function drawPlate(g, k, w, a, roll, x, y, light) {
 function detailLayer() {
   const canvas = $("flightDeck"),
     ctx = canvas.getContext("2d");
-  const ratio = Math.min(quality === 2 ? 2 : 2.5, devicePixelRatio || 1);
+  const ratio = Math.min(quality === 2 ? 1 : 2.5, devicePixelRatio || 1);
   const side = Math.ceil(viewBase * 264),
     pixels = Math.round(side * ratio);
   if (canvas.width !== pixels) {

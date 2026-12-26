@@ -53,3 +53,32 @@
 #resultPanel .resultCard:has(#double:not([hidden])) #again{grid-column:1/-1}
 #resultPanel #again,#resultPanel #returnPort{margin:0;width:100%}
 #resultPanel #returnPort{background:#122435;color:#caedff}
+#tech.war{width:min(94vw,1030px);padding:2.6vh 2vw 3vh;background:linear-gradient(140deg,#172738,#060f1b 60%,#172331);border:1px solid #677986;outline:1px solid #020810;box-shadow:inset 0 2px #435261,0 30px 70px #000b}
+#tech header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #a3c4dd35;padding:0 0 2vh}
+#tech h2{font-size:clamp(16px,2.2vw,26px);margin:0;color:#f0d295}
+#tech small{font-size:clamp(11px,1.3vw,14px);letter-spacing:.08em}
+#tech .cards{margin-top:2.4vh;gap:1.4vw}
+#tech button{--tone:#ffc675;--x:0%;padding:0 0 2vh;display:block;background:linear-gradient(125deg,#253242,#0c1522 65%,#1b2635);border:1px solid #7d8b96;box-shadow:inset 0 0 0 3px #091321,inset 0 -5px var(--tone);position:relative;overflow:hidden;clip-path:polygon(0 0,93% 0,100% 6%,100% 100%,7% 100%,0 94%);transition:transform .14s;text-align:left}
+#tech button:nth-child(2){--tone:#80dcff;--x:50%}
+#tech button:last-child{--tone:#cf9aff;--x:100%}
+#tech .illustration{height:min(41vh,24vw,282px);margin:4px;background:linear-gradient(transparent 68%,#0c1522),url(art/overdrive.webp) var(--x) 54%/300% auto;border-top:2px solid var(--tone)}
+#tech button :is(strong,span,b){display:block;margin:.8vh 6%;letter-spacing:.025em;line-height:1.18}
+#tech button strong{font:italic 800 clamp(17px,2.4vw,27px) var(--display);color:var(--tone)}
+#tech em{float:right;font-style:normal;border:1px solid;padding:0 6px;font-size:.8em}
+#tech button span{font-size:clamp(12px,1.5vw,16px);color:#d6e4f1}
+#tech button b{font-size:clamp(12px,1.55vw,17px);color:var(--tone);height:2.3em;border-top:1px solid #ffffff26;padding-top:1vh}
+#tech del{color:#abb9cb;font-size:.88em}
+#tech button:focus-visible{border-color:var(--tone);outline:2px solid white}
+#tech button:active{transform:scale(.97)}
+@media(hover:hover){#tech button:hover{transform:translateY(-4px);border-color:var(--tone)}}
+@media(prefers-reduced-motion:no-preference){#tech[open] .cards{animation:deploy81 .18s ease-out}}
+@keyframes deploy81{from{opacity:.25;transform:translateY(12px)}}
+#actions{grid-column:1/-1;display:flex;gap:6px}
+#resultPanel #actions button{width:auto;flex:1;min-width:0;grid-column:auto;font-size:clamp(11px,1.45vw,15px);padding:0 3px;height:42px;letter-spacing:.025em}
+#resultPanel #actions #again{color:#191705;background:linear-gradient(#ffe4a3,#cd9136)}
+#resultPanel #double{grid-column:1/-1;width:100%}
+#resultPanel #adHint{font-size:clamp(11px,1.4vw,15px);white-space:normal}
+@media(min-width:790px){
+#combatHud :is(.kicker,.hptext,.hptext span,#course,#risk,#activeTech,#routeGate *,#priority,#huntDetail,#shieldText,#hptext),#weaponHud .weaponIcon,#driveHint,.shipChoice :is(em,small),.shipChoice em .cash,.armory .weaponTile span,.starport .kicker,#shipReadout small,#sectorProgress,#viewForms,#replay,#skipStory{font-size:max(11px,1.16vw)}
+#combatHud :is(#huntStatus,#flightTime,#kills,#kills .cash,.name){font-size:max(13px,1.4vw)}
+}
