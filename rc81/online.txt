@@ -1,0 +1,8 @@
+200 https://kheng1007.github.io/starship-play/play-v81/
+['fighter', 1, 'rc81.starship.evolution.v73', False, True, 2, 'running', 13] []
+200 https://kheng1007.github.io/starship-play/public-beta-v81/
+['eternity', 20, 'rc81.starship.evolution.beta73', True, False, 9, 'running', 13] []
+Basic-Launch.zip 200 8597514
+vertical.mp4 200 6413791
+landscape.mp4 200 7669787
+playthrough.mp4 200 25089575

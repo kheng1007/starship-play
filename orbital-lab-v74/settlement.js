@@ -77,7 +77,7 @@ function renderReceipt() {
   $("routeReward").hidden = !run.newRoute;
   $("routeReward").textContent = victoryText()+(storageOK?"":" · SESSION ONLY");
   $("adHint").textContent = storageOK
-    ? (receipt.dead ? recoveryHint() : receipt.cleared)
+    ? nextGoal()
     : "SAVE FAILED · MEMORY ONLY";
   rewardButton(
     "double",
@@ -115,4 +115,18 @@ $("double").onclick = async () => {
   r.doubled = true;
   renderReceipt();
   playSfx("rare");
+};
+function nextGoal(){
+ const next=Rules.unlocks.find(u=>!profile.owned[u.ship]);
+ const q=offer(-1);
+ const hull=q?"Hull L"+q.target+" · "+q.gold+" G / "+q.cores+" C":"Hull MAX";
+ if(!next)return hull+"　/　FLEET COMPLETE";
+ const {gun,hull:h,cleared}=permits(next.ship);
+ const done=[gun>=next.gun,h>=next.hull,cleared,profile.coins>=next.gold,profile.cores>=next.cores].filter(Boolean).length;
+ return hull+"　 /　 "+ships[next.ship].name.split(" ")[0]+" "+done+"/5 · "+(cleared?"Clearance ✓":"Hunt "+zone(next.sector||0).mini[next.boss-1].name+" & extract");
+}
+$("improve").onclick=()=>{
+ if(!receipt||pendingAd)return;
+ $("returnPort").click();
+ if(offer(-1))upgradeHull();else setPortPage("equip");
 };

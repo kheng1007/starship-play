@@ -70,19 +70,19 @@ function importV4(p) {
 // Keep v70 profiles. Read earlier slots only when this slot is missing or invalid.
 // Includes the exact demo suffix. Never mirror writes or resets into the old game.
 function previousKey(key, version = "72") {return key.replace(/73(?=\.|$)/,version)}
-function priorSetting(key) {return localStorage.getItem(audioKey(key))??localStorage.getItem(key) ?? localStorage.getItem(previousKey(key)) ?? localStorage.getItem(previousKey(key,"71")) ?? localStorage.getItem(previousKey(key,"70"))}
+function priorSetting(key) {return localStorage.getItem(audioKey(key))??localStorage.getItem(audioKey(key).replace(/^rc81/,"war8"))??localStorage.getItem(key) ?? localStorage.getItem(previousKey(key)) ?? localStorage.getItem(previousKey(key,"71")) ?? localStorage.getItem(previousKey(key,"70"))}
 function readProfile() {
   try {
     // The RC may read its matching release profile, never write to it.
-    const release = SAVE_KEY.replace(/^war8\./, "");
-    const sameVersion = [SAVE_KEY, BACKUP,"rc74."+release,"rc74."+release+".backup", release, release + ".backup"];
+    const release = SAVE_KEY.replace(/^rc81\./, "");
+    const sameVersion = [SAVE_KEY, BACKUP,"war8."+release,"war8."+release+".backup","rc74."+release,"rc74."+release+".backup", release, release + ".backup"];
     const older = ["72", "71", "70"].flatMap(v => {
       const k = previousKey(release, v);
       return [k, k + ".backup"];
     });
     for (let key of [...sameVersion, ...older, ...(sandboxAds ? [] : LEGACY_KEYS)]) {
       let raw = localStorage.getItem(key);
-      if (!raw || (demoLevel&&!key.startsWith("war8."))) continue;
+      if (!raw || (demoLevel&&!key.startsWith("rc81."))) continue;
       try {
         let obj = JSON.parse(raw);
         if (LEGACY_KEYS.includes(key)) {

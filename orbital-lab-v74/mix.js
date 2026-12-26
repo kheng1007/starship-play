@@ -2,11 +2,11 @@
 let bgmOn=true, musicLevel=50, mix, route="Impact", rank=2;
 const liveVoices=new Map(), tracks=new Map(), pendingTracks=new Map();
 let theme="",currentSong=null, nextPoll=0, retryMusic=0,locked=false;
-const audioKey=k=>"war8."+k+(sandboxAds?".sim"+demoLevel:"");
+const audioKey=k=>"rc81."+k+(sandboxAds?".sim"+demoLevel:"");
 const previousMusic=location.pathname.includes("public-beta")?"fleet.audio.beta":"fleet.audio";
 const musicKey=audioKey(previousMusic);
 try {
- const v=JSON.parse(localStorage.getItem(musicKey)??localStorage.getItem(previousMusic));
+ const v=JSON.parse(localStorage.getItem(musicKey)??localStorage.getItem(musicKey.replace(/^rc81/,"war8"))??localStorage.getItem(previousMusic));
  if(v && Number.isFinite(v.level)){musicLevel=Math.max(0,Math.min(100,v.level));bgmOn=v.on!==false}
  else if(priorSetting("starship.sfx.v73")==="off")bgmOn=false;
 } catch {}
