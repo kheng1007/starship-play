@@ -231,7 +231,7 @@ addEventListener("pointermove",e=>{
  if(stick?.id===e.pointerId)aim(e)
 },true);
 addEventListener("keydown", (e) => {
-  if (warp || panel || paused || H > W) return;
+  if (warp || panel || paused || H > W || $("tech").open) return;
   if (e.code === "Space") e.preventDefault();
   keys[e.code] = true;
   if (e.code === "Space" && !e.repeat) startBoost("key");
@@ -1539,7 +1539,7 @@ function launchSortie() {
   warp = null;
   paused = false;
   $("wreckNote").textContent = "Revive at full strength or keep 50% gold (rounded down) and all collected cores.";
-  $("priority").textContent="BOSS LOCK · ON";$("skip").hidden=!story;
+  $("priority").textContent="BOSS LOCK · ON";$("skipStory").hidden=!story;
   $("activeTech").textContent="";
   run.training=!story&&!demoLevel&&profile.sorties===0&&kind==="fighter"&&!profile.veteran;
   profile.sorties++;
@@ -1562,7 +1562,7 @@ function launchSortie() {
   killAura = null;
   pickup = null;
   chargeAt = -10;
-  if (!demoLevel&&profile.sorties === 1) say("STEER   ·   AUTO-FIRE   ·   HOLD TO BOOST");
+  if (!story&&!demoLevel&&profile.sorties === 1) say("STEER   ·   AUTO-FIRE   ·   HOLD TO BOOST");
   return true;
 }
 function finishSortie(reason) {

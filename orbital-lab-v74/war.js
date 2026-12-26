@@ -66,6 +66,7 @@ function victoryText(){
  return profile.sector===4?"VICTORY  /  THE WAR IS OVER":zone(profile.sector+1).title+" UNLOCKED";
 }
 function initWar(){
+ bindWar();
  imgs.finale=canvasTile(512);
  imgs.finale.getContext("2d").drawImage(imgs.war,1024,512,512,512,0,0,512,512);
  for(const [title,hunter,wing,ship,rating,hull,damage,hp,income,x,y,color,risk] of [
@@ -86,11 +87,11 @@ function warSky(){
  if(profile.sector<2)return;
  c.save();c.fillStyle=zone().color;c.globalAlpha=.14;c.fillRect(0,0,W,H);
  // Derelict carrier train, battle line, and the last blockade.
- const stride=820,i=profile.sector;
+ const stride=H+490,i=profile.sector;
  c.globalAlpha=.29;
  for(let n=0;n<4;n++){
   const x=((180+n*448-camX*.24)%(W+620)+W+620)%(W+620)-310;
-  const y=((360+n*311-camY*.24)%stride+stride)%stride-180;
+  const y=((360+n*311-camY*.24)%stride+stride)%stride-245;
   c.save();c.translate(x,y);c.rotate(i===2?n*1.84:i===3?-.7:.32);
   if(i===2)c.drawImage(imgs.miner,-165,-165,330,330);
   else for(let j=-2;j<=2;j++){
@@ -125,7 +126,7 @@ function welcome(){
 function startStory(){
  if(H>W||!docked())return;
  $("opening").close();
- story={original:profile,kills,beat:0};
+ story={original:profile,kills,beat:0,selectedSlot};selectedSlot=0;
  profile=freshProfile();profile.kind="eternity";profile.owned.eternity=true;profile.sector=4;
  profile.hull.eternity=20;for(const s of profile.slots.eternity)s.lv=20;
  applyProfile();refreshHangar();launchSortie();
@@ -140,7 +141,7 @@ function storyStep(){
   enemies.push(boss);playSfx("alarm");say("OBLIVION  /  SIGNAL ACQUIRED");
  }
  if(a>=32&&story.beat===1){
-  story.beat=2;playSfx("alarm");say("SCRIPTED DEFEAT · NO ESCAPE");
+  story.beat=2;playSfx("alarm");say("FLEET LOST · UNAVOIDABLE STRIKE");
  }
  if(a>=37&&story.beat===2){story.beat=3;burst(px,py,3,"capital");shield=0}
  if(a>=39){endStory(false);return true}
@@ -157,7 +158,7 @@ function lastLight(){
 }
 function endStory(skip){
  if(story){
-  stopInput();inSortie=paused=false;profile=story.original;kills=story.kills;story=null;
+  stopInput();inSortie=paused=false;profile=story.original;kills=story.kills;selectedSlot=story.selectedSlot;story=null;$("flightDeck").hidden=true;
   document.body.classList.remove("story");$("pausePanel").hidden=true;
   run=emptyRun();enemies=[];boss=bossLock=null;bullets=[];fx=[];beams=[];openHangar();
  }
@@ -170,10 +171,11 @@ function endStory(skip){
   setTimeout(()=>{$("epilogue").close();deploy()},2350);
  }
 }
+function bindWar(){
 $("opening").oncancel=$("epilogue").oncancel=e=>e.preventDefault();
 $("replay").onclick=startStory;
 $("enter").onclick=startStory;
-$("skip").onclick=$("bypass").onclick=()=>endStory(true);
+$("skipStory").onclick=$("bypass").onclick=()=>endStory(true);
 $("priority").onclick=()=>{
  if(!inSortie||paused||warp)return;
  run.priority=!run.priority;
@@ -183,3 +185,10 @@ $("again").onclick=()=>{
  if(!receipt||pendingAd||!saveProfile())return;
  $("returnPort").click();launchSortie();
 };
+}
+const nemesisArt=["boss2","boss3","finale"];
+function portrait(sector,n){
+ if(sector===4&&n===3)return icon(imgs.finale);
+ const id=sector>=2&&n===3?nemesisArt[sector-2]:sector?"ice"+(n+2):"boss"+n;
+ return "art/"+id+".webp";
+}

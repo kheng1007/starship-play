@@ -343,9 +343,7 @@ function showRecords() {
       return (
         '<section class="' +
         (done ? "secured" : "") +
-        '"><img src="art/' +
-        (profile.sector ? "ice" + (i + 2) : "boss" + i) +
-        '.webp" alt=""><b>' +
+        '"><img src="' + portrait(profile.sector,i) + '" alt=""><b>' +
         name +
         "</b><small>" +
         (done ? "EXTRACTED" : "UNSECURED") +
