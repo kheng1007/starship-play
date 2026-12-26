@@ -1,0 +1,9 @@
+first tap False [['ui'], 13, 'running']
+[['ui', 'ui', 'ui', 'ui', 'ui', 'install', 'ui', 'ui', 'forge'], 2, {'target': 3, 'gold': 45, 'cores': 0, 'normal': 100, 'boost': 100}]
+port ['ui', 'ui', 'ui', 'ui', 'ui', 'install', 'ui', 'ui', 'forge', 'evolve', 'fault', 'ui', 'unlock']
+live [8.48630000000002, 13, ['ui', 'install', 'forge', 'evolve', 'fault', 'unlock', 'missile', 'gun', 'boom', 'plink', 'pickup'], 4]
+boss ['combat', 1]
+record ms 16655
+missing []
+first tap True [['ui', 'ui'], 13, 'running']
+beta combat ok
