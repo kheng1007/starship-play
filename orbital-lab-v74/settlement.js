@@ -75,7 +75,7 @@ function renderReceipt() {
     : doubled ? "DOUBLE REWARD BANKED" : "ALL CARGO RECOVERED";
   $("resultPanel").classList.toggle("victory",run.bossKilled);
   $("routeReward").hidden = !run.newRoute;
-  $("routeReward").textContent = storageOK ? "FARADAY YARD   /   UNLOCKED" : "FARADAY YARD   /   SESSION ONLY";
+  $("routeReward").textContent = victoryText()+(storageOK?"":" · SESSION ONLY");
   $("adHint").textContent = storageOK
     ? (receipt.dead ? recoveryHint() : receipt.cleared)
     : "SAVE FAILED · MEMORY ONLY";

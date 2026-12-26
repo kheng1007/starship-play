@@ -211,7 +211,7 @@ function drawGuidance() {
     poly(c, [9, 0, -4, -8, -1, 0, -4, 8], tint, "#04111b", 1);
     c.restore();
   }
-  edge(gate, gate.lock ? "#a3b2be" : "#5ef9ff", Infinity);
+  if(!story)edge(gate, gate.lock ? "#a3b2be" : "#5ef9ff", Infinity);
   if (hunted) edge(boss, "#ff5148", Infinity);
 }
 // Cache the depth-sorted visible neighborhood, not a second simulation.

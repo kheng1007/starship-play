@@ -323,7 +323,7 @@ function burst(x, y, s = 1, sound) {
 function damage(e, d, depth=0) {
   if (warp || e.hp <= 0) return;
   const applied = Math.min(e.hp, d);
-  e.hp -= d;
+  e.hp -= d;if(story&&e.boss)e.hp=Math.max(e.max*.12,e.hp);
   e.hit = 0.14;
   if (e.boss || e.mini) e.aggro = true;
   let pop = damagePops.find((p) => p.target === e && p.age < 0.43);
@@ -342,7 +342,7 @@ function damage(e, d, depth=0) {
     }
     kills++;
     radarAt=-1;
-    const cache=hasCache(e);
+    const cache=!story&&hasCache(e);if(!story)
     run.xp += !cache?3:e.boss
       ? BALANCE.boss.xp
       : e.mini
@@ -361,11 +361,12 @@ function damage(e, d, depth=0) {
     }
     if (e.boss) {
       run.bossKilled = true;
-      run.newRoute = !profile.sector && !yardOpen();
+      run.newRoute = !clearedSector(profile.sector);
+      if(profile.sector>=2) profile.cleared[profile.sector-2]=true;else
       profile[profile.sector?"iceConquered":"conquered"]=true;
       // This is independent of cargo and extraction-only mini-boss clearances.
       const saved = saveProfile();
-      say(!saved ? "ROUTE IN MEMORY · SAVE FAILED" : run.newRoute ? "FARADAY YARD UNLOCKED" : zone().hunter+" DOWN · SECTOR SECURED");
+      say(!saved ? "ROUTE IN MEMORY · SAVE FAILED" : run.newRoute ? victoryText() : zone().hunter+" DOWN · SECTOR SECURED");
     }
   }
 }
@@ -377,7 +378,7 @@ function update(dt) {
     return;
   }
   t += dt;
-  run.elapsed += dt;
+  run.elapsed += dt;if(story&&storyStep())return;
   if(!story && run.elapsed>=[30,90][run.picks]){chooseTech();return}
   briefing();
   impactShake = Math.max(0, impactShake - dt * 13);
@@ -423,7 +424,7 @@ function update(dt) {
       shield + dt * shieldMax[kind] * itemDef(profile.slots[kind].at(-1)).regen,
     );
   if (
-    !run.training && profile.sorties === 1 &&
+    !story && !run.training && profile.sorties === 1 &&
     !run.tip &&
     run.elapsed > 5 &&
     t > toastUntil &&
@@ -592,8 +593,7 @@ function update(dt) {
       (e.boss || e.mini || e.raider || distanceTo(e) < directorRadius() || !outside(e.x,e.y,100)),
   );
   patrol(dt);
-  updateOperations();
-  updateLoot(dt);
+  if(!story){updateOperations();updateLoot(dt)}else hp=Math.max(hp,1);
   for (let f of fx) {
     f.age += dt;
     if (f.kind === "spark") {
@@ -606,7 +606,7 @@ function update(dt) {
     defeat();
     return;
   }
-  gateStep(dt);
+  if(!story)gateStep(dt);
   if (t > toastUntil && toastUntil) {
     $("toast").style.opacity = 0;
     toastUntil = 0;
@@ -704,7 +704,7 @@ function draw() {
   horizon();
   drawParallax();
   const kick=lowMotion.matches?0:impactShake*(impactShake>2.3?1:.32);
-  depthField(false);
+  depthField(false);warSky();
   c.save();
   c.translate(
     W / 2 + Math.sin(t * 91) * kick,
@@ -714,7 +714,7 @@ function draw() {
   c.scale(worldZoom(),worldZoom()*VIEW_Y);
   c.translate(-camX, -camY);
   midfield();
-  drawWell();
+  if(!story)drawWell();lastLight();
   drawImpulses();drawArc();
   for (let e of enemies) {
     if (Math.abs(e.x-camX)>W/(2*worldZoom())+e.s || Math.abs(e.y-camY)>H/(VIEW_Y*worldZoom())+e.s) continue;
@@ -849,7 +849,7 @@ function draw() {
     .classList.toggle("critical", hp < st.hp * 0.3);
   if ($("kills").dataset.total !== run.coins + "-" + run.cores) {
     $("kills").dataset.total = run.coins + "-" + run.cores;
-    $("kills").innerHTML = price(run.coins, run.cores);
+    $("kills").innerHTML = price(run.coins, run.cores);$("risk").textContent="AT RISK  "+Math.ceil(run.coins/2)+" G";
   }
   readout("shieldText", Math.ceil(shield) + " / " + shieldMax[kind]);
   $("shieldBar").style.width =
@@ -1257,7 +1257,7 @@ function resetSector() {
       homeY: m.y,
     });
   boss = {
-    x:zone().x,y:zone().y,name:zone().hunter,damage:profile.sector?68:46,
+    x:zone().x,y:zone().y,name:zone().hunter,damage:[46,68,94,127,176][profile.sector],
     a: Math.PI,
     hp: zone().bossHP[3],
     max: zone().bossHP[3],
@@ -1395,6 +1395,7 @@ function updateHuntHUD() {
     focus.mini?"ELITE  /  "+zone().title:
     focus.hp<focus.max*(profile.sector?.52:.48)?"OVERDRIVE":"PURSUIT  /  "+Math.round(distanceTo(focus))+" m":
     run.bossKilled?"RETURN VIA RIFT":"HUNT IN "+fmtTime(Math.max(0,180-run.elapsed))+" · MINI "+run.miniKills+"/3");
+  if(story)readout("huntDetail",run.elapsed>=32?"CORE BREACH  /  "+Math.max(0,Math.ceil(37-run.elapsed))+"s":"PROLOGUE  /  "+Math.ceil(39-run.elapsed)+"s");
   const bar=$("bossBar");
   if(bar.hidden===!!focus)bar.hidden=!focus;
   if(focus){
@@ -1538,6 +1539,7 @@ function launchSortie() {
   warp = null;
   paused = false;
   $("wreckNote").textContent = "Revive at full strength or keep 50% gold (rounded down) and all collected cores.";
+  $("priority").textContent="BOSS LOCK · ON";$("skip").hidden=!story;
   $("activeTech").textContent="";
   run.training=!story&&!demoLevel&&profile.sorties===0&&kind==="fighter"&&!profile.veteran;
   profile.sorties++;
@@ -1564,6 +1566,7 @@ function launchSortie() {
   return true;
 }
 function finishSortie(reason) {
+  if(story)return false;
   if (pendingAd || !inSortie || (reason==="EXTRACTED" && (!warp || warp.age<1.55)) || (warp && reason!=="EXTRACTED")) return false;
   stopInput();
   inSortie = false;
@@ -1838,7 +1841,7 @@ if (!sandboxAds) {
   resetButton.style.color = "#ff9b88";
   $("sound").insertBefore(resetButton, $("saveStatus"));
   resetButton.onclick = () => {
-    if (inSortie || !window.confirm("Reset V7.4 RC progress? All ships, upgrades, Gold, Core, XP and records will be reset. This cannot be undone. Other versions and audio settings are not affected.")) return;
+    if (inSortie || !window.confirm("Reset V8.0 progress? All ships, upgrades, Gold, Core, XP and records will be reset. This cannot be undone. Other versions and audio settings are not affected.")) return;
     const next = freshProfile();
     next.coins = 0;
     let previousBackup = null, backupWritten = false;
@@ -1873,7 +1876,7 @@ function syncGain() {
       volume = +slider.value;
       syncGain();
       try {
-        localStorage.setItem("kepler.volume.v73", volume);
+        localStorage.setItem(audioKey("kepler.volume.v73"), volume);
       } catch {}
     };
     slider.onchange = () => playSfx("pickup");
@@ -2299,7 +2302,7 @@ function emitSound(id) {
 function toggleSound() {
   sfxOn = !sfxOn;
   try {
-    localStorage.setItem("starship.sfx.v73", sfxOn ? "on" : "off");
+    localStorage.setItem(audioKey("starship.sfx.v73"), sfxOn ? "on" : "off");
   } catch (e) {}
   syncSoundUI();
   if (sfxOn) {
@@ -2363,12 +2366,12 @@ Promise.all(
   ),
 )
   .then(async () => {
-    if(profile.sector&&!yardOpen())profile.sector=0;initializeScenery();
+    initWar();if(!accessible(profile.sector))profile.sector=0;initializeScenery();
     ready = true;
     $("loading").hidden = true;
     $("testFlag").hidden = !sandboxAds;if(demoLevel)$("testFlag").textContent="TEST · LV "+demoLevel;
     openHangar();
-    saveProfile();
+    saveProfile();welcome();
     requestAnimationFrame(loop);
   })
   .catch((e) => {

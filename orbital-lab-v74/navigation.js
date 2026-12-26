@@ -56,7 +56,7 @@ function stateOf(i) {
   const p = waypoints[i];
   if (!sectors[i] || !p.globe) return ["clock", "UNAVAILABLE"];
   if (!accessible(i)) return ["lock", "LOCKED"];
-  if (profile[p.win]) return ["crown", "CONQUERED"];
+  if (clearedSector(i)) return ["crown", "CONQUERED"];
   return ["open", "OPEN"];
 }
 function dial() {
@@ -177,7 +177,7 @@ function inspect(i) {
       "<strong>NO FLIGHT PATH</strong><p>This sector is not yet open.</p></div>";
     return;
   }
-  const list = profile[p.log],
+  const list = records(i),
     bosses = [...s.mini.map((m) => m.name), s.hunter];
   const loot = (type, values) =>
     currency(

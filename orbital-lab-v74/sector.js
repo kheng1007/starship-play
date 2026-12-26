@@ -265,7 +265,7 @@ function drawLoot() {
   }
 }
 function drawHostile(e) {
-  const id = e.battery
+  const id = e.boss&&profile.sector>=2 ? ["boss2","boss3","finale"][profile.sector-2] : e.battery
     ? "ice1"
     : profile.sector
       ? "ice" + (e.boss ? 5 : e.mini ? e.mini + 1 : 0)

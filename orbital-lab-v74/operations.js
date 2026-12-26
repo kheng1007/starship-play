@@ -356,8 +356,8 @@ function showRecords() {
   $("hangarCount").textContent =
     "FLEET   " +
     names.filter((k) => profile.owned[k]).length +
-    " / 5    ·    " +
-    (profile[profile.sector ? "iceConquered" : "conquered"]
+    " / 10   ·    " +
+    (clearedSector(profile.sector)
       ? "SECTOR CONQUERED"
       : zone().hunter + " AT 03:00");
   const btn = $("nextGoal");

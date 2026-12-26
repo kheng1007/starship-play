@@ -16,8 +16,8 @@ const Rules = (() => {
       boss: 3,
       hull: 10,
       gun: 10,
-      gold: 15500,
-      cores: 55,
+      gold: 9000,
+      cores: 35,
     },
     {
       ship: "lance",
@@ -26,8 +26,8 @@ const Rules = (() => {
       boss: 2,
       hull: 10,
       gun: 10,
-      gold: 89000,
-      cores: 480,
+      gold: 26500,
+      cores: 105,
     },
     {
       ship: "siege",
@@ -37,8 +37,8 @@ const Rules = (() => {
       boss: 3,
       hull: 10,
       gun: 10,
-      gold: 186000,
-      cores: 1020,
+      gold: 49000,
+      cores: 180,
     },
   ];
   const normal = { hp: 78, damage: 5, coins: 14, xp: 20, repair: 0.065 };

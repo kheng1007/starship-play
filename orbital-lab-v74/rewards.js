@@ -6,6 +6,7 @@ const demoLevel =
   [1, 10, 20].includes(Number(new URLSearchParams(location.search).get("demo")))
     ? Number(new URLSearchParams(location.search).get("demo"))
     : 0;
+const forceOpening=sandboxAds&&new URLSearchParams(location.search).has("opening");
 const portal = window.starshipPortal;
 let pendingAd = false,
   nextOffer = 0;

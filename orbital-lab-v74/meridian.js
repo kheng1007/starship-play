@@ -11,7 +11,7 @@ function hullFraming() {
       Math.max(spec.box[2], spec.box[3] * spec.depth)) /
     320;
   // A larger hull still occupies more space. Above 104, give most of the excess to visibility.
-  return clamp(1 / (1 + Math.max(0, span - 104) * 0.0067), 0.7, 1);
+  return clamp(1 / (1 + Math.max(0, span - 104) * 0.0067), 0.60, 1);
 }
 function trackView(dt) {
   const smooth = 1 - Math.exp(-8.6 * dt);

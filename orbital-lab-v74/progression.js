@@ -70,7 +70,7 @@ function importV4(p) {
 // Keep v70 profiles. Read earlier slots only when this slot is missing or invalid.
 // Includes the exact demo suffix. Never mirror writes or resets into the old game.
 function previousKey(key, version = "72") {return key.replace(/73(?=\.|$)/,version)}
-function priorSetting(key) {return localStorage.getItem(key) ?? localStorage.getItem(previousKey(key)) ?? localStorage.getItem(previousKey(key,"71")) ?? localStorage.getItem(previousKey(key,"70"))}
+function priorSetting(key) {return localStorage.getItem(audioKey(key))??localStorage.getItem(key) ?? localStorage.getItem(previousKey(key)) ?? localStorage.getItem(previousKey(key,"71")) ?? localStorage.getItem(previousKey(key,"70"))}
 function readProfile() {
   try {
     // The RC may read its matching release profile, never write to it.
@@ -82,7 +82,7 @@ function readProfile() {
     });
     for (let key of [...sameVersion, ...older, ...(sandboxAds ? [] : LEGACY_KEYS)]) {
       let raw = localStorage.getItem(key);
-      if (!raw) continue;
+      if (!raw || (demoLevel&&!key.startsWith("war8."))) continue;
       try {
         let obj = JSON.parse(raw);
         if (LEGACY_KEYS.includes(key)) {
