@@ -1,0 +1,267 @@
+:root {
+  --edgeL: max(8px, env(safe-area-inset-left));
+  --edgeR: max(8px, env(safe-area-inset-right));
+  --cap: max(6px, env(safe-area-inset-top));
+  --foot: max(9px, env(safe-area-inset-bottom));
+  --scope: clamp(74px, min(21.5dvh, 13vw), 124px);
+}
+#field,
+#combatHud {
+  width: var(--flightWidth);
+  height: var(--flightHeight);
+}
+#combatHud {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(33%, 340px) minmax(0, 1fr);
+  align-items: start;
+  gap: 4px;
+  padding: var(--cap) var(--edgeR) 0 var(--edgeL);
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(
+    #00091666,
+    transparent 27%,
+    transparent 82%,
+    #00061152
+  );
+}
+#combatHud :is(.top, .stats, .map, .hunt, #signal, #course, #toast, #haul) {
+  position: static;
+  inset: auto;
+  transform: none;
+  margin: 0;
+}
+.portStack,
+.command {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.command {
+  align-items: center;
+}
+#combatHud .stats {
+  width: clamp(134px, 17vw, 190px);
+  padding: 6px 8px;
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 94% 100%, 0 100%);
+  background: linear-gradient(115deg, #04111ddc, #07172889);
+  box-shadow: none;
+}
+#combatHud .stats .name {
+  font: italic 700 clamp(10px, 1.3vw, 15px) var(--display);
+  letter-spacing: 0.1em;
+  margin: 0 0 2px;
+  color: #ccecff;
+}
+.stats .hptext {
+  font: 600 clamp(10px, 1vw, 12px)/1.1 var(--display);
+  letter-spacing: 0.02em;
+}
+.stats .hptext span:last-child {
+  color: #e1f7ff;
+}
+#combatHud .stats .meter {
+  height: 3px;
+  margin: 1px 0 3px;
+}
+#combatHud .stats .xp {
+  height: 2px;
+  margin-bottom: 0;
+}
+#combatHud .hunt {
+  width: 100%;
+  max-width: 265px;
+  padding: 5px 12px;
+  background: linear-gradient(#04111ee0, #04142364);
+  border-top: 1px solid #66cad1;
+}
+#combatHud .hunt:not(.danger) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+#combatHud #huntStatus {
+  font: 700 clamp(10px, 1.3vw, 14px) var(--display);
+  letter-spacing: 0.08em;
+  text-align: left;
+}
+#combatHud #flightTime {
+  font-size: clamp(13px, 1.55vw, 18px);
+  margin: 0;
+}
+#huntDetail {
+  grid-column: 1/-1;
+  font-size: clamp(9px, 1vw, 12px);
+  margin: 1px;
+  color: #c9e1ea;
+}
+#combatHud .hunt.danger {
+  border-color: #ff674f;
+  background: linear-gradient(#411b1de6, #130f19b3);
+}
+.hunt.danger :is(#huntStatus, #huntDetail) {
+  color: #ffa285;
+}
+.starboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--scope);
+  align-items: start;
+  justify-items: end;
+  gap: 3px 6px;
+  min-width: 0;
+}
+#combatHud .map {
+  grid-column: 2;
+  grid-row: 1;
+  box-shadow: none;
+  border: 0;
+  border-radius: 50%;
+  opacity: 1;
+  overflow: visible;
+  background: none;
+  padding: 0;
+  width: var(--scope);
+  height: var(--scope);
+}
+#combatHud #radar {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+#combatHud .top {
+  grid-template-columns: auto;
+  justify-items: end;
+  align-content: start;
+  gap: 4px;
+}
+#kills {
+  grid-column: 1;
+  max-width: 100%;
+  font: 700 clamp(11px, 1.3vw, 16px) var(--display);
+  padding: 3px;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#kills .cash img {
+  height: 1em;
+  width: 1em;
+}
+#combatHud #pauseBtn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  pointer-events: auto;
+  clip-path: polygon(16% 0, 100% 0, 100% 84%, 84% 100%, 0 100%, 0 16%);
+  background: #0a2234cf;
+  border: 1px solid #8bd3f861;
+}
+#combatHud :is(#signal, #haul, #toast, #course, #routeGate) {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.24;
+  letter-spacing: 0.035em;
+  font-family: var(--display);
+  font-weight: 700;
+  text-shadow: 0 1px 2px #000;
+}
+#combatHud #haul {
+  font-size: clamp(11px, 1.26vw, 15px);
+  min-height: 19px;
+  padding: 3px 6px;
+}
+#combatHud #toast {
+  font-size: clamp(10px, 1.13vw, 14px);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #010a13df 12% 88%,
+    transparent
+  );
+  padding: 4px 12px;
+}
+#toast[style*="opacity: 0"] {
+  display: none;
+}
+#combatHud :is(#course, #routeGate) {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: clamp(10px, 1.07vw, 14px);
+  padding: 3px 6px;
+  background: linear-gradient(90deg, #040d16a8, #06121fe6);
+  border-right: 2px solid;
+  text-align: right;
+}
+#routeGate {
+  color: #69eaff;
+}
+#routeGate:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #58cded4d;
+}
+#routeGate.locked {
+  color: #c3ccd7;
+}
+#routeGate.locked:before {
+  border-style: dashed;
+  box-shadow: none;
+}
+#combatHud #course.chased {
+  color: #ff886d;
+}
+#combatHud ~ .note {
+  bottom: var(--foot);
+  left: calc((var(--flightWidth) + var(--edgeL) - var(--edgeR)) / 2);
+  max-width: 52vw;
+}
+#combatHud ~ .boost {
+  pointer-events: auto;
+  right: var(--edgeR);
+  bottom: var(--foot);
+  padding: 5px 10px 9px;
+  min-height: 56px;
+  background: linear-gradient(120deg, #09253b80, #061529da);
+  box-shadow: none;
+}
+.boost .boostbar {
+  height: 5px;
+  margin: 5px 0 0;
+}
+#combatHud ~ .boost b {
+  margin: 2px 0;
+  font-family: var(--display);
+}
+#combatHud ~ .boost[data-mode="empty"] {
+  border-color: #ffa275;
+}
+@media (max-height: 360px), (max-width: 630px) {
+  #combatHud {
+    grid-template-columns: 1fr 30% 1fr;
+  }
+  #combatHud .stats {
+    width: 124px;
+  }
+  #combatHud .hunt {
+    padding: 4px 8px;
+  }
+  #combatHud #course,
+  #combatHud #routeGate,
+  #combatHud #huntStatus {
+    font-size: 9px;
+  }
+  #kills {
+    font-size: 10px;
+    gap: 3px;
+  }
+  #combatHud ~ .boost {
+    min-width: 100px;
+  }
+}
