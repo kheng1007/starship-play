@@ -1,0 +1,5 @@
+Chromium 156.0.8078.79 headless CSS width / DPR / setup / RAF 240 frames
+rc81/base/orbital-lab-v74
+932 1 stress {'fps': 59.75, 'p95': 16.8, 'mean': [44.7, 65.5, 7.7], 'peak': [45, 80, 11], 'quality': 2, 'alive': True}
+orbital-lab-v74
+932 1 stress {'fps': 59.75, 'p95': 16.7, 'mean': [44.5, 66.4, 7.7], 'peak': [45, 79, 12], 'quality': 0, 'alive': True}

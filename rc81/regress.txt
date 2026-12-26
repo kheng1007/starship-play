@@ -1,0 +1,9 @@
+migrated ['siege', 1, 15, 37, 41, 53211, 'rc81.starship.evolution.v73']
+friend ['rc81.starship.evolution.beta73', 'fighter', 80, False]
+10 hull/gun upgrades, mount counts and 10 settlements PASS
+all nine ordered tech pairs PASS
+revive, priority, loss, double, retry PASS
+all 9 purchase gates with fixture payouts & simulated rift PASS
+soak [299.99999999985675, [43, 39, 160], 2, 1408, 8582, 125354.38500000094, [False, False, False]]
+errors []
+keyboard OK
