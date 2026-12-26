@@ -16,6 +16,7 @@ const assetData = Object.fromEntries(
   ].map((n) => [n, "art/" + n + ".webp"]),
 );
 assetData.war="art/war.webp";
+assetData.overdrive="art/overdrive.webp";
 assetData.orbit = "art/globe0.webp";
 assetData.galactic = "art/galactic.webp";
 assetData.space = "art/reach.webp";
@@ -1858,7 +1859,7 @@ if (!sandboxAds) {
   resetButton.style.color = "#ff9b88";
   $("sound").insertBefore(resetButton, $("saveStatus"));
   resetButton.onclick = () => {
-    if (inSortie || !window.confirm("Reset V8.0 progress? All ships, upgrades, Gold, Core, XP and records will be reset. This cannot be undone. Other versions and audio settings are not affected.")) return;
+    if (inSortie || !window.confirm("Reset V8.1 progress? All ships, upgrades, Gold, Core, XP and records will be reset. This cannot be undone. Other versions and audio settings are not affected.")) return;
     const next = freshProfile();
     next.coins = 0;
     let previousBackup = null, backupWritten = false;

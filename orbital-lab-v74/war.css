@@ -82,3 +82,15 @@
 #combatHud :is(.kicker,.hptext,.hptext span,#course,#risk,#activeTech,#routeGate *,#priority,#huntDetail,#shieldText,#hptext),#weaponHud .weaponIcon,#driveHint,.shipChoice :is(em,small),.shipChoice em .cash,.armory .weaponTile span,.starport .kicker,#shipReadout small,#sectorProgress,#viewForms,#replay,#skipStory{font-size:max(11px,1.16vw)}
 #combatHud :is(#huntStatus,#flightTime,#kills,#kills .cash,.name){font-size:max(13px,1.4vw)}
 }
+#tech[open]{display:block}
+#tech header,#tech .cards{width:100%;max-width:none;box-sizing:border-box}
+#tech header{gap:12px}
+#tech .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+#tech .cards button{width:100%;min-width:0;max-width:none;margin:0;display:flex;align-items:stretch;justify-content:flex-start}
+#tech .illustration{flex:none}
+#tech button b{height:auto;min-height:2.35em}
+#tech button strong{font-size:clamp(17px,2.4vw,27px)}
+#tech button :is(strong,span,b){margin:.55vh 6%}
+#resultPanel #actions button{margin:0}
+@media(min-width:790px){#combatHud .meter + .hptext span,#combatHud .stats .hptext span,#weaponHud span.weaponIcon,#combatHud~.boost #driveHint{font-size:11px!important}}
+@media(min-width:790px){#combatHud #toast,#tech del,#resultPanel :is(small,.kicker),#itemDetail small,.armory .kicker,#starport .shipChoice em,#atlas .nodeLabel,#atlas .flag{font-size:max(11px,1.18vw)!important}}

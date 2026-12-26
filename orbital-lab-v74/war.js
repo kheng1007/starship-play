@@ -53,7 +53,7 @@ function drawArc(){
 }
 function briefing(){
  if(run.training){
-  for(const [time,msg] of [[0,"MOVE · WEAPONS FIRE AUTOMATICALLY"],[4,"SWEEP OVER GOLD TO COLLECT"],[8,"TECH READY IN 2s"],[15,"HOLD BOOST TO EVADE"],[23,"TAP RADAR · HUNT RAZOR"],[36,"CYAN RIFT · 5s WITHOUT HULL DAMAGE"],[55,"EXTRACT TO KEEP ALL GOLD"]]){
+  for(const [time,msg] of [[0,"MOVE · WEAPONS FIRE AUTOMATICALLY"],[4,"STEER TO GOLD · COLLECT"],[8,"TECH READY IN 2s"],[15,"HOLD BOOST TO EVADE"],[23,"TAP RADAR · HUNT RAZOR"],[36,"CYAN RIFT · 5s WITHOUT HULL DAMAGE"],[55,"EXTRACT TO KEEP ALL GOLD"]]){
    if(run.elapsed>=time&&time>run.tipAt){run.tipAt=time;say(msg)}
   }
  }
