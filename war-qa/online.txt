@@ -1,0 +1,10 @@
+200 https://kheng1007.github.io/starship-play/play-v8/
+['fighter', 1, 'war8.starship.evolution.v73', False, True, 2, 'running', 13] []
+200 https://kheng1007.github.io/starship-play/public-beta-v8/
+['eternity', 20, 'war8.starship.evolution.beta73', True, False, 9, 'running', 13] []
+200 https://kheng1007.github.io/starship-play/play-v8/?ads=test&demo=20
+['eternity', 20, 'war8.starship.evolution.v73.sim20', False, False, 9, 'running', 13] []
+200 https://kheng1007.github.io/starship-play/play-v8/?ads=test&demo=20&opening=1
+['eternity', 20, 'war8.starship.evolution.v73.sim20', True, False, 9, 'running', 13] []
+fleet.jpg 200 403181
+final-war.mp4 200 16960772

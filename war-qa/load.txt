@@ -1,0 +1,3 @@
+final [51.049999999998384, -201.80000000086034, True, True, False] [{'cleared': '', 'dead': False, 'gold': 18702, 'lost': 0, 'cores': 120, 'doubled': False}, [4], 'VICTORY  /  THE WAR IS OVER']
+clear persisted
+4x CPU {'fps': 17.92818481397374, 'quality': 2, 'peak': [29, 139, 39, 16], 'hp': 8582}
