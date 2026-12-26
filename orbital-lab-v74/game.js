@@ -15,6 +15,7 @@ const assetData = Object.fromEntries(
     "plume",
   ].map((n) => [n, "art/" + n + ".webp"]),
 );
+assetData.war="art/war.webp";
 assetData.orbit = "art/globe0.webp";
 assetData.galactic = "art/galactic.webp";
 assetData.space = "art/reach.webp";
@@ -44,8 +45,10 @@ const BALANCE = {
   elite: Rules.elite,
   boss: { hp: Rules.bossHP[3], damage: 46, xp: 850 },
 };
+expandFleet();
 const tierIndex = Object.fromEntries(names.map((k, i) => [k, i]));
 const ships = {
+ ...Object.fromEntries(heavyFleet.map(h=>[h.key,h])),
   fighter: {
     name: "AEGIS · F1",
     doctrine: "INTERCEPTOR   /   Fast turns and acceleration for close passes.",
@@ -228,7 +231,7 @@ addEventListener("pointermove",e=>{
  if(stick?.id===e.pointerId)aim(e)
 },true);
 addEventListener("keydown", (e) => {
-  if (warp || panel || paused || H > W) return;
+  if (warp || panel || paused || H > W || $("tech").open) return;
   if (e.code === "Space") e.preventDefault();
   keys[e.code] = true;
   if (e.code === "Space" && !e.repeat) startBoost("key");
@@ -320,7 +323,7 @@ function burst(x, y, s = 1, sound) {
 function damage(e, d, depth=0) {
   if (warp || e.hp <= 0) return;
   const applied = Math.min(e.hp, d);
-  e.hp -= d;
+  e.hp -= d;if(story&&e.boss)e.hp=Math.max(e.max*.12,e.hp);
   e.hit = 0.14;
   if (e.boss || e.mini) e.aggro = true;
   let pop = damagePops.find((p) => p.target === e && p.age < 0.43);
@@ -339,7 +342,7 @@ function damage(e, d, depth=0) {
     }
     kills++;
     radarAt=-1;
-    const cache=hasCache(e);
+    const cache=!story&&hasCache(e);if(!story)
     run.xp += !cache?3:e.boss
       ? BALANCE.boss.xp
       : e.mini
@@ -358,11 +361,12 @@ function damage(e, d, depth=0) {
     }
     if (e.boss) {
       run.bossKilled = true;
-      run.newRoute = !profile.sector && !yardOpen();
+      run.newRoute = !clearedSector(profile.sector);
+      if(profile.sector>=2) profile.cleared[profile.sector-2]=true;else
       profile[profile.sector?"iceConquered":"conquered"]=true;
       // This is independent of cargo and extraction-only mini-boss clearances.
       const saved = saveProfile();
-      say(!saved ? "ROUTE IN MEMORY · SAVE FAILED" : run.newRoute ? "FARADAY YARD UNLOCKED" : zone().hunter+" DOWN · SECTOR SECURED");
+      say(!saved ? "ROUTE IN MEMORY · SAVE FAILED" : run.newRoute ? victoryText() : zone().hunter+" DOWN · SECTOR SECURED");
     }
   }
 }
@@ -374,7 +378,9 @@ function update(dt) {
     return;
   }
   t += dt;
-  run.elapsed += dt;
+  run.elapsed += dt;if(story&&storyStep())return;
+  if(!story && run.elapsed>=[30,90][run.picks]){chooseTech();return}
+  briefing();
   impactShake = Math.max(0, impactShake - dt * 13);
   rings = rings.filter((r) => (r.age += dt) < 0.48);
   damagePops = damagePops.filter((p) => (p.age += dt) < 0.65);
@@ -398,7 +404,7 @@ function update(dt) {
   let f =
     1 -
     Math.exp(
-      -(m > 0.001 ? { fighter: 16, bomber: 8, cruiser: 5.5,lance:12,siege:4.6 }[kind] : 19) * dt,
+      -(m > 0.001 ? { fighter: 16, bomber: 8, cruiser: 5.5,lance:12,siege:4.6 }[kind] || st.turn : 19) * dt,
     );
   vx += ((m ? (x / m) * speed : 0) - vx) * f;
   vy += ((m ? (y / m) * speed : 0) - vy) * f;
@@ -418,7 +424,7 @@ function update(dt) {
       shield + dt * shieldMax[kind] * itemDef(profile.slots[kind].at(-1)).regen,
     );
   if (
-    profile.sorties === 1 &&
+    !story && !run.training && profile.sorties === 1 &&
     !run.tip &&
     run.elapsed > 5 &&
     t > toastUntil &&
@@ -442,7 +448,7 @@ function update(dt) {
     (bossBusy() || run.elapsed >= run.signal.end)
   )
     skipSignal(run.signal);
-  dispatchBattery();
+  if(!story&&(!run.training||run.elapsed>60))dispatchBattery();
   updateMounts(dt, null, false);
   for (const e of enemies) {
     if (e.hp <= 0 || (e.raider && standDown(e))) continue;
@@ -535,6 +541,7 @@ function update(dt) {
     b.y += b.vy * dt;
     if (b.enemy) {
       if (len(b.x - px, b.y - py) < st.w * 0.34) {
+        if(run.training&&run.elapsed<60)b.d*=clamp((run.elapsed-10)/50,0,1);
         impactAngle = Math.atan2(b.y - py, b.x - px);
         lastImpact=t;shieldDelay = Math.max(shieldDelay,b.disrupt?8:4);
         let blocked = Math.min(shield, b.d);
@@ -559,8 +566,9 @@ function update(dt) {
     } else
       for (let e of enemies) {
         if (e.hp <= 0 || len(b.x - e.x, b.y - e.y) > e.s * 0.42) continue;
+        if(b.hits?.includes(e))continue;
         traceContact(e,b);
-        b.life = 0;
+        if(b.missile)b.life = 0;
         if (b.missile) {
           burst(b.x, b.y, (0.75 * (b.radius || 93)) / 93);
           damage(e, b.d);
@@ -572,7 +580,7 @@ function update(dt) {
             )
               damage(o, b.d * (kind==="siege"?.93:kind === "bomber" ? 0.85 : 0.65));
         } else {
-          damage(e, b.d);
+          gunImpact(b,e);
           fx.push({ kind: "hit", x: b.x, y: b.y, age: 0, s: 0.3 });
         }
         break;
@@ -585,8 +593,7 @@ function update(dt) {
       (e.boss || e.mini || e.raider || distanceTo(e) < directorRadius() || !outside(e.x,e.y,100)),
   );
   patrol(dt);
-  updateOperations();
-  updateLoot(dt);
+  if(!story){updateOperations();updateLoot(dt)}else hp=Math.max(hp,1);
   for (let f of fx) {
     f.age += dt;
     if (f.kind === "spark") {
@@ -599,7 +606,7 @@ function update(dt) {
     defeat();
     return;
   }
-  gateStep(dt);
+  if(!story)gateStep(dt);
   if (t > toastUntil && toastUntil) {
     $("toast").style.opacity = 0;
     toastUntil = 0;
@@ -697,7 +704,7 @@ function draw() {
   horizon();
   drawParallax();
   const kick=lowMotion.matches?0:impactShake*(impactShake>2.3?1:.32);
-  depthField(false);
+  depthField(false);warSky();
   c.save();
   c.translate(
     W / 2 + Math.sin(t * 91) * kick,
@@ -707,8 +714,8 @@ function draw() {
   c.scale(worldZoom(),worldZoom()*VIEW_Y);
   c.translate(-camX, -camY);
   midfield();
-  drawWell();
-  drawImpulses();
+  if(!story)drawWell();lastLight();
+  drawImpulses();drawArc();
   for (let e of enemies) {
     if (Math.abs(e.x-camX)>W/(2*worldZoom())+e.s || Math.abs(e.y-camY)>H/(VIEW_Y*worldZoom())+e.s) continue;
     if (e.boss) {
@@ -842,7 +849,7 @@ function draw() {
     .classList.toggle("critical", hp < st.hp * 0.3);
   if ($("kills").dataset.total !== run.coins + "-" + run.cores) {
     $("kills").dataset.total = run.coins + "-" + run.cores;
-    $("kills").innerHTML = price(run.coins, run.cores);
+    $("kills").innerHTML = price(run.coins, run.cores);$("risk").textContent="AT RISK  "+Math.ceil(run.coins/2)+" G";
   }
   readout("shieldText", Math.ceil(shield) + " / " + shieldMax[kind]);
   $("shieldBar").style.width =
@@ -906,7 +913,7 @@ let inSortie = false,
   extractUntil = 0,
   sortieCount = 0;
 const SAVE_KEY =
-    "rc74." + "starship.evolution.v73" + (sandboxAds ? ".sim" + (demoLevel || "") : ""),
+    "war8." + "starship.evolution.v73" + (sandboxAds ? ".sim" + (demoLevel || "") : ""),
   BACKUP = SAVE_KEY + ".backup",
   LEGACY_KEYS = ["v671", "v67", "v66", "v65.art", "v65", "v64"].flatMap((x) => [
     "starship.evolution." + x,
@@ -924,6 +931,7 @@ const BASE_STATS = Object.fromEntries(
     Object.entries(tierIndex).map(([k, i]) => [k, BALANCE.shipDamage[i]]),
   ),
   FIXED = {
+    ...Object.fromEntries(heavyFleet.map(h=>[h.key,h.slots])),
     fighter: ["gun", "gun", "shield"],
     bomber: ["gun", "gun", "missile", "shield"],
     cruiser: ["gun", "gun", "missile", "laser", "shield"],
@@ -983,7 +991,9 @@ let profile = readProfile(),
   paused = false,
   loot = [],
   boss = null;
+let story=null;
 function saveProfile() {
+  if(story)return true;
   try {
     let raw = JSON.stringify(profile);
     if (!validProfile(profile)) throw Error("invalid profile");
@@ -1005,6 +1015,7 @@ function saveProfile() {
 }
 function emptyRun() {
   return {
+    tech:[0,0,0],picks:0,nextArc:0,arcs:[],tipAt:-1,priority:true,
     elapsed: 0,
     batteryAt: 32,
     coins: 0,
@@ -1132,7 +1143,7 @@ function refreshHangar() {
         ? "ACTIVE  ·  LV "+profile.hull[k]
         : "OWNED  ·  LV "+profile.hull[k]
       : (permits(k).ready ? "BUY " : "") + price(spec.gold, spec.cores);
-    $(k + "Img").hidden = k !== kind;
+    $(k + "Img").hidden = true;
   }
   $("wallet").innerHTML =
     "<span>LV " +
@@ -1147,7 +1158,7 @@ function refreshHangar() {
     records().length +
     "/4   ·   FLEET  " +
     names.filter((k) => profile.owned[k]).length +
-    "/5   ›";
+    "/10   ›";
   $("saveStatus").textContent = loadNotice;
   let st = ships[kind],
     power = Math.round(
@@ -1246,7 +1257,7 @@ function resetSector() {
       homeY: m.y,
     });
   boss = {
-    x:zone().x,y:zone().y,name:zone().hunter,damage:profile.sector?68:46,
+    x:zone().x,y:zone().y,name:zone().hunter,damage:[46,68,94,127,176][profile.sector],
     a: Math.PI,
     hp: zone().bossHP[3],
     max: zone().bossHP[3],
@@ -1384,6 +1395,7 @@ function updateHuntHUD() {
     focus.mini?"ELITE  /  "+zone().title:
     focus.hp<focus.max*(profile.sector?.52:.48)?"OVERDRIVE":"PURSUIT  /  "+Math.round(distanceTo(focus))+" m":
     run.bossKilled?"RETURN VIA RIFT":"HUNT IN "+fmtTime(Math.max(0,180-run.elapsed))+" · MINI "+run.miniKills+"/3");
+  if(story)readout("huntDetail",run.elapsed>=32?"CORE BREACH  /  "+Math.max(0,Math.ceil(37-run.elapsed))+"s":"PROLOGUE  /  "+Math.ceil(39-run.elapsed)+"s");
   const bar=$("bossBar");
   if(bar.hidden===!!focus)bar.hidden=!focus;
   if(focus){
@@ -1411,7 +1423,7 @@ function renderWeaponHud() {
   }
 }
 function setPaused(v) {
-  if (warp || !inSortie || hp <= 0 || pendingAd) return false;
+  if ($("tech").open || warp || !inSortie || hp <= 0 || pendingAd) return false;
   paused = !!v;
   stopInput();
   $("pausePanel").hidden = !paused;
@@ -1452,10 +1464,10 @@ function updateMounts(dt, nearest, safe) {
         closest = d;
       }
     }
-    if (priority && (!bossLock || priority.boss)) bossLock = priority;
+    if (run.priority && priority && (!bossLock || priority.boss)) bossLock = priority;
     // Stagger paired mounts. Only committed mixed-target shots consume a turn.
     m.turn ??= (i * 3) % 5;
-    const target = priority && (!escort || m.turn < 3) ? priority : escort;
+    const target = priority && (!escort || (run.priority && m.turn < 3)) ? priority : escort;
     let a = target
       ? Math.atan2(target.y - p.y, target.x - p.x)
       : angle - Math.PI / 2;
@@ -1492,6 +1504,7 @@ function updateMounts(dt, nearest, safe) {
           origin: { x: ox, y: oy },
           radius: def.radius,
         });
+        if(id==="gun")spread(bullets.at(-1),a);
       }
     }
   });
@@ -1526,6 +1539,9 @@ function launchSortie() {
   warp = null;
   paused = false;
   $("wreckNote").textContent = "Revive at full strength or keep 50% gold (rounded down) and all collected cores.";
+  $("priority").textContent="BOSS LOCK · ON";$("skipStory").hidden=!story;
+  $("activeTech").textContent="";
+  run.training=!story&&!demoLevel&&profile.sorties===0&&kind==="fighter"&&!profile.veteran;
   profile.sorties++;
   saveProfile();
   resetSector();
@@ -1546,10 +1562,11 @@ function launchSortie() {
   killAura = null;
   pickup = null;
   chargeAt = -10;
-  if (!demoLevel&&profile.sorties === 1) say("STEER   ·   AUTO-FIRE   ·   HOLD TO BOOST");
+  if (!story&&!demoLevel&&profile.sorties === 1) say("STEER   ·   AUTO-FIRE   ·   HOLD TO BOOST");
   return true;
 }
 function finishSortie(reason) {
+  if(story)return false;
   if (pendingAd || !inSortie || (reason==="EXTRACTED" && (!warp || warp.age<1.55)) || (warp && reason!=="EXTRACTED")) return false;
   stopInput();
   inSortie = false;
@@ -1576,6 +1593,7 @@ function finishSortie(reason) {
         cleared = ships[rule.ship].name.split(" ")[0] + " · BOSS GOAL MET";
       }
     }
+  run.tech=[0,0,0];run.arcs=[];
   receipt = { cleared, dead, gold: coins, lost: run.coins - coins, cores, doubled: false };
   profile.coins += coins;
   profile.cores += cores;
@@ -1823,7 +1841,7 @@ if (!sandboxAds) {
   resetButton.style.color = "#ff9b88";
   $("sound").insertBefore(resetButton, $("saveStatus"));
   resetButton.onclick = () => {
-    if (inSortie || !window.confirm("Reset V7.4 RC progress? All ships, upgrades, Gold, Core, XP and records will be reset. This cannot be undone. Other versions and audio settings are not affected.")) return;
+    if (inSortie || !window.confirm("Reset V8.0 progress? All ships, upgrades, Gold, Core, XP and records will be reset. This cannot be undone. Other versions and audio settings are not affected.")) return;
     const next = freshProfile();
     next.coins = 0;
     let previousBackup = null, backupWritten = false;
@@ -1858,7 +1876,7 @@ function syncGain() {
       volume = +slider.value;
       syncGain();
       try {
-        localStorage.setItem("kepler.volume.v73", volume);
+        localStorage.setItem(audioKey("kepler.volume.v73"), volume);
       } catch {}
     };
     slider.onchange = () => playSfx("pickup");
@@ -2284,7 +2302,7 @@ function emitSound(id) {
 function toggleSound() {
   sfxOn = !sfxOn;
   try {
-    localStorage.setItem("starship.sfx.v73", sfxOn ? "on" : "off");
+    localStorage.setItem(audioKey("starship.sfx.v73"), sfxOn ? "on" : "off");
   } catch (e) {}
   syncSoundUI();
   if (sfxOn) {
@@ -2348,12 +2366,12 @@ Promise.all(
   ),
 )
   .then(async () => {
-    if(profile.sector&&!yardOpen())profile.sector=0;initializeScenery();
+    initWar();if(!accessible(profile.sector))profile.sector=0;initializeScenery();
     ready = true;
     $("loading").hidden = true;
     $("testFlag").hidden = !sandboxAds;if(demoLevel)$("testFlag").textContent="TEST · LV "+demoLevel;
     openHangar();
-    saveProfile();
+    saveProfile();welcome();
     requestAnimationFrame(loop);
   })
   .catch((e) => {

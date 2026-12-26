@@ -293,7 +293,7 @@ function plating(k, tier) {
     h = spec.box[3] * spec.scale * spec.depth;
   g.imageSmoothingQuality = "high";
   g.drawImage(
-    tierIndex[k] >= 3
+    tierIndex[k]>=5 ? imgs.war : tierIndex[k] >= 3
       ? imgs.shipyard
       : k === "bomber"
         ? imgs.raptor
@@ -304,6 +304,21 @@ function plating(k, tier) {
     w,
     h,
   );
+  if(tierIndex[k]>=5&&tier){
+    // Bolt paired side skirts and dorsal spars to the outermost gun bearings.
+    const [x,y]=spec.ports.reduce((p,q)=>q[0]>p[0]?q:p);
+    for(let side of [-1,1]){
+      g.save();g.scale(side,1);g.translate(x,y);
+      for(let j=0;j<tier;j++){
+        const alloy=g.createLinearGradient(-10,0,18,0);
+        ["#1a2330","#8396a6","#ecf8ff","#536a80","#131a24"].forEach((v,n)=>alloy.addColorStop(n/4,v));
+        poly(g,[-13,-18,5,-37-j*24,18,-10,16,31,4,45,-11,17],alloy);
+        poly(g,[4,-27,12,-10,10,22,4,34],tier===2?"#f7ae44":"#62d6ff");
+        g.translate(-x*.48,y>0?-38:34);
+      }
+      g.restore();
+    }
+  }
   finishMetal(g,tier,w,h);
   // A recessed bearing and contact shadow sit below the rotating upper assembly.
   for (const [i, [x, y]] of spec.ports.entries()) {
@@ -788,7 +803,7 @@ function drawBeams(c, local = false) {
       [4 + 2 * tier, light + "bb"],
       [1.6, "#fff"],
     ]) {
-      c.lineWidth = w;
+      c.lineWidth = w*(kind==="eternity"&&ray.i===8?1.85:1);
       c.strokeStyle = color;
       c.stroke();
     }

@@ -4,11 +4,11 @@ const Rules = (() => {
     {
       ship: "bomber",
       previous: "fighter",
-      boss: 2,
-      hull: 10,
-      gun: 10,
-      gold: 3600,
-      cores: 16,
+      boss: 1,
+      hull: 4,
+      gun: 4,
+      gold: 640,
+      cores: 2,
     },
     {
       ship: "cruiser",
@@ -16,8 +16,8 @@ const Rules = (() => {
       boss: 3,
       hull: 10,
       gun: 10,
-      gold: 15500,
-      cores: 55,
+      gold: 9000,
+      cores: 35,
     },
     {
       ship: "lance",
@@ -26,8 +26,8 @@ const Rules = (() => {
       boss: 2,
       hull: 10,
       gun: 10,
-      gold: 89000,
-      cores: 480,
+      gold: 26500,
+      cores: 105,
     },
     {
       ship: "siege",
@@ -37,8 +37,8 @@ const Rules = (() => {
       boss: 3,
       hull: 10,
       gun: 10,
-      gold: 186000,
-      cores: 1020,
+      gold: 49000,
+      cores: 180,
     },
   ];
   const normal = { hp: 78, damage: 5, coins: 14, xp: 20, repair: 0.065 };
@@ -83,7 +83,7 @@ const Rules = (() => {
       target: lv + 1,
       gold:
         Math.ceil(
-          (scale * prices[lv - 1] * economy[ship] * (hull ? 1.25 : 1)) / 5,
+          (scale * prices[lv - 1] * (economy[ship] ?? heavyFleet[ship-5].cost) * (hull ? 1.25 : 1)) / 5,
         ) * 5,
       cores: [10, 13, 16, 19, 20].includes(lv + 1)
         ? (lv >= 18 ? 7 : lv >= 15 ? 4 : lv >= 12 ? 2 : 1) * (ship + 1)

@@ -34,6 +34,7 @@ function beginBattlefield() {
     nextBass: 0,
   };
   resetInstruments();
+  if(run.training){deploy(1,2,-1.57);return}
   for (let i = 0; i < 3; i++) {
     if (director.starter) deploy(i % 2, i === 1 ? 4 : 3, (i - 1) * 1.15);
     else deploy(i === 0 ? 0 : i === 1 ? 1 : 3, 4, i * 2.1 - 0.9);
@@ -73,7 +74,8 @@ function deploy(form, n, heading) {
   const group = { form, at: t, phase: director.wave * 2.4 };
   const points = [];
   for (let attempt = 0; attempt < 15; attempt++) {
-    const base = heading + attempt * 2.4;
+    
+  const base = heading + attempt * 2.4;
     points.length = 0;
     for (let j = 0; j < n; j++) {
       const a =
@@ -142,6 +144,8 @@ function directorRadius() {
   return Math.max(1780, radarReach() * 1.13);
 }
 function patrolTarget(time, phase) {
+  if(story)return 26;
+  if(run.training&&time<60)return time<10?2:time<20?4:Math.round(5+9*(time-20)/40);
   const base = [11, 16, 23, 31, 38][phase] +
     (profile.sector ? 1 : 0) +
     (profile.hull[kind] >= 10 && phase > 0 ? 1 : 0);
@@ -163,8 +167,8 @@ function patrol(dt) {
         (boss?.aggro && boss.hp > 0 ? 0.65 : 1),
   );
   d.credit = Math.min(
-    profile.sector ? 185 : 94,
-    d.credit + dt * (profile.sector ? 21 : 10.5),
+    zone().budget || (profile.sector ? 185 : 94),
+    d.credit + dt * (zone().income || (profile.sector ? 21 : 10.5)),
   );
   if (d.next > t) return;
   const local = enemies.filter(regular);
@@ -186,20 +190,22 @@ function patrol(dt) {
       profile.sector) %
     5;
   let form = (d.wave + region) % 5;
+  if (profile.sector===2 && d.wave%2===0) form=3;
+  if (profile.sector===3 && d.wave%2===0) form=4;
   if (d.starter) {
     // V and line first, then flanking pairs, escorts and finally the ring.
     if (time < 15 || (form === 3 && time < 30) || (form === 2 && time < 45))
       form %= 2;
   }
   const moving = len(vx, vy) > 70;
-  const front = moving ? Math.atan2(vy, vx) : t * 0.63;
+  const front = run.training&&time<20?-1.57:moving ? Math.atan2(vy, vx) : t * 0.63;
   const count = deploy(
     form,
     Math.min(gap, form === 2 ? 6 : form === 4 ? 4 : 5),
-    front + ((d.wave % 3) - 1) * 1.15,
+    run.training&&time<20?front:front + ((d.wave % 3) - 1) * 1.15,
   );
   if (!count) deploy(1, Math.min(3, gap), front);
-  d.next = t + (moving ? 1.65 : 2.15) - phase * 0.17;
+  d.next = t + (story?.57:moving ? 1.65 : 2.15) - phase * 0.17;
 }
 // Move as a unit, dissolve at weapons range, regroup on a retreat. Keep a gate lane open.
 function steer(e, dt, dist) {

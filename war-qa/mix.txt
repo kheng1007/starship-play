@@ -1,0 +1,5 @@
+  Duration: 00:01:40.54, start: 0.000000, bitrate: 1349 kb/s
+  Stream #0:1[0x2](eng): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 163 kb/s (default)
+  Stream #0:1 -> #0:0 (aac (native) -> pcm_s16le (native))
+[Parsed_volumedetect_0 @ 0x7f77b8001d40] mean_volume: -20.8 dB
+[Parsed_volumedetect_0 @ 0x7f77b8001d40] max_volume: -3.9 dB

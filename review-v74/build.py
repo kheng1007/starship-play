@@ -24,16 +24,16 @@ async function requestReward(){return false}
 function rewardButton(id){$(id).hidden=true}
 ''')
 rewrite('index.html',[
- (r'<title>.*?</title>','''<title>Starship Evolution · Public Beta RC</title>
- <meta name="description" content="Pilot five starships across two sectors. Free browser game · Play in landscape.">
- <meta property="og:title" content="Starship Evolution · Public Beta RC">
+ (r'<title>.*?</title>','''<title>Starship Evolution · V8 Public Beta</title>
+ <meta name="description" content="Pilot ten starships across five sectors. Free browser game · Play in landscape.">
+ <meta property="og:title" content="Starship Evolution · V8 Public Beta">
  <meta property="og:description" content="Fly, dodge and extract. Play instantly in landscape.">
- <meta property="og:image" content="https://kheng1007.github.io/starship-play/public-beta-v74-fleet/art/ice.webp">'''),
+ <meta property="og:image" content="https://kheng1007.github.io/starship-play/public-beta-v8/art/ice.webp">'''),
  (r'<div id="testFlag".*?</div>',''),(r'<dialog id="testAd".*?</dialog>',''),
  ('FLIGHT AUDIO','FLIGHT SETTINGS'),('Audio settings','Settings and feedback'),
  ('<p id="saveStatus">','<div><button id="how">HOW TO PLAY</button><button id="notes">FEEDBACK</button></div><p id="saveStatus">'),
  ('</body>',(beta/'welcome.html').read_text()+'</body>')])
-rewrite('game.js',[(r'"starship.evolution.v73".*?,\s*BACKUP','"starship.evolution.beta73", BACKUP'),(r'LEGACY_KEYS = .*?\]\);','LEGACY_KEYS=[];'),(r'\$\("testFlag"\).*?;[^\n]*',''),(r'\.v73"', '.beta73"'),('V7.4 RC','Public Beta RC')])
+rewrite('game.js',[(r'"starship.evolution.v73".*?,\s*BACKUP','"starship.evolution.beta73", BACKUP'),(r'LEGACY_KEYS = .*?\]\);','LEGACY_KEYS=[];'),(r'\$\("testFlag"\).*?;[^\n]*',''),(r'\.v73"', '.beta73"'),('V8.0','V8 Public Beta')])
 rewrite('mix.js',[(r'starship\.sfx\.v73','starship.sfx.beta73')])
 rewrite('progression.js',[(r'  if \(demoLevel\) \{.*?  return fresh;', '  return fresh;'),(r'  ad.hidden = .*?ad.onclick = .*?;', '  ad.remove();')])
 rewrite('settlement.js',[(r'function defeat\(\).*?\$\("wreck"\).oncancel','function defeat(){finishSortie("SHIP LOST")}\n$("wreck").oncancel'),(r'  if \(!\$\("double"\).hidden\).*?;\n}', '}')])

@@ -1,0 +1,8 @@
+offset 2.307600000000093
+flagship 10.056499999999996 41 8582
+oblivion 29.06229999999964 133 8582
+strike 37.011999999999844 161 8582
+aegis 16.092599999999894 4 100
+rift 47.394100000000364 31 100
+end [{'cleared': 'RAPTOR · BOSS GOAL MET', 'dead': False, 'gold': 315, 'lost': 0, 'cores': 2, 'doubled': False}, 395, False, 47.394100000000364] {None, 'boss', 'combat', 'hangar'} 16 []
+record ms 98246.5

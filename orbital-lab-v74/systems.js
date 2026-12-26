@@ -149,9 +149,9 @@ function previewShip(k) {
       cleared ? "DONE" : "OPEN",
     ) +
     entry(profile.coins >= u.gold, "Gold",
-      currency("gold", profile.coins) + " / " + u.gold.toLocaleString("en-US")) +
+      currency("gold", u.gold) + (profile.coins<u.gold?" · Need "+(u.gold-profile.coins):"")) +
     entry(profile.cores >= u.cores, "Star Cores",
-      currency("core", profile.cores) + " / " + u.cores.toLocaleString("en-US"));
+      currency("core", u.cores) + (profile.cores<u.cores?" · Need "+(u.cores-profile.cores):""));
   $("acquire").disabled = !ready;
   $("acquire").textContent = ready ? "PURCHASE" : "LOCKED";
   $("acquire").onclick = () => {

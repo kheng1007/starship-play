@@ -1,16 +1,16 @@
 // A level identifies a single target. Success updates the level and clears its counter atomically.
 function freshProfile() {
   return {
-    v: 70,
+    v: 80, intro:false, cleared:[false,false,false], logs:[[],[],[]],
     sector:0,iceVictories:[],iceConquered:false,
     victories: [],
     clearances: [],
     coins: 80,
     cores: 0,
     xp: 0,
-    owned: { fighter: true, bomber: false, cruiser: false,lance:false,siege:false },
+    owned: Object.fromEntries(names.map(k=>[k,k==="fighter"])),
     kind: "fighter",
-    hull: { fighter: 1, bomber: 1, cruiser: 1,lance:1,siege:1 },
+    hull: Object.fromEntries(names.map(k=>[k,1])),
     pity: Object.fromEntries(names.map((k) => [k, 0])),
     slots: Object.fromEntries(
       names.map((k) => [k, FIXED[k].map((type) => ({ type, lv: 1, miss: 0 }))]),
@@ -24,8 +24,9 @@ function validProfile(p) {
   const track = (lv, f) =>
     amount(lv) && lv >= 1 && lv <= 20 && amount(f) && f <= 17;
   return (
-    p?.v === 70 &&
-    [0,1].includes(p.sector)&&typeof p.iceConquered==="boolean"&&Array.isArray(p.iceVictories)&&new Set(p.iceVictories).size===p.iceVictories.length&&p.iceVictories.every(id=>[1,2,3,4].includes(id))&&
+    p?.v===80 && typeof p.intro==="boolean" && Array.isArray(p.cleared)&&p.cleared.length===3&&p.cleared.every(v=>typeof v==="boolean")&&
+    Array.isArray(p.logs)&&p.logs.length===3&&p.logs.every(a=>Array.isArray(a)&&a.every(id=>[1,2,3,4].includes(id)))&&
+    [0,1,2,3,4].includes(p.sector)&&typeof p.iceConquered==="boolean"&&Array.isArray(p.iceVictories)&&new Set(p.iceVictories).size===p.iceVictories.length&&p.iceVictories.every(id=>[1,2,3,4].includes(id))&&
     Array.isArray(p.victories) &&
     new Set(p.victories).size === p.victories.length &&
     p.victories.every((id) => [1, 2, 3, 4].includes(id)) &&
@@ -69,19 +70,19 @@ function importV4(p) {
 // Keep v70 profiles. Read earlier slots only when this slot is missing or invalid.
 // Includes the exact demo suffix. Never mirror writes or resets into the old game.
 function previousKey(key, version = "72") {return key.replace(/73(?=\.|$)/,version)}
-function priorSetting(key) {return localStorage.getItem(key) ?? localStorage.getItem(previousKey(key)) ?? localStorage.getItem(previousKey(key,"71")) ?? localStorage.getItem(previousKey(key,"70"))}
+function priorSetting(key) {return localStorage.getItem(audioKey(key))??localStorage.getItem(key) ?? localStorage.getItem(previousKey(key)) ?? localStorage.getItem(previousKey(key,"71")) ?? localStorage.getItem(previousKey(key,"70"))}
 function readProfile() {
   try {
     // The RC may read its matching release profile, never write to it.
-    const release = SAVE_KEY.replace(/^rc74\./, "");
-    const sameVersion = [SAVE_KEY, BACKUP, release, release + ".backup"];
+    const release = SAVE_KEY.replace(/^war8\./, "");
+    const sameVersion = [SAVE_KEY, BACKUP,"rc74."+release,"rc74."+release+".backup", release, release + ".backup"];
     const older = ["72", "71", "70"].flatMap(v => {
       const k = previousKey(release, v);
       return [k, k + ".backup"];
     });
     for (let key of [...sameVersion, ...older, ...(sandboxAds ? [] : LEGACY_KEYS)]) {
       let raw = localStorage.getItem(key);
-      if (!raw) continue;
+      if (!raw || (demoLevel&&!key.startsWith("war8."))) continue;
       try {
         let obj = JSON.parse(raw);
         if (LEGACY_KEYS.includes(key)) {
@@ -116,6 +117,11 @@ function readProfile() {
           for(const key of ["owned","slots","pity","hull"]) for(const k of names.slice(3))obj[key][k]=f[key][k]
           Object.assign(obj,{sector:0,iceConquered:false,iceVictories:[]})
         }
+        if(obj.v===70){
+          const f=freshProfile();
+          for(const field of ["owned","slots","pity","hull"]) for(const k of names.slice(5))obj[field][k]=f[field][k];
+          Object.assign(obj,{v:80,veteran:true,intro:true,logs:f.logs,cleared:f.cleared});
+        }
         if (validProfile(obj)) {
           // Grandfather an existing route only during import, never on a new purchase.
           if(!sameVersion.includes(key))
@@ -130,7 +136,7 @@ function readProfile() {
   }
   const fresh = freshProfile();
   if (demoLevel) {
-    fresh.coins = 30000;
+    fresh.intro=true;fresh.coins = 300000;
     fresh.cores = 190;
     fresh.xp = 5000;
     for (let k of names) {

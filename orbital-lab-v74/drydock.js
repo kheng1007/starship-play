@@ -2,8 +2,8 @@
 function zone(id = profile.sector) {
   return sectors[id];
 }
-function records() {
-  return profile.sector ? profile.iceVictories : profile.victories;
+function records(i=profile.sector) {
+  return i>=2 ? profile.logs[i-2] : i ? profile.iceVictories : profile.victories;
 }
 function yardOpen() {
   return !!demoLevel || profile.conquered || profile.victories.includes(4) || profile.yardPass === true;
@@ -49,6 +49,7 @@ function iceSalvo(e, a) {
     e.cross = [];
     e.lines = [];
     e.wait = [0, 0.65, 0.74, 0.92, 1.04][rank];
+    if(rank===4&&profile.sector>=2)return barrage(e,rank,hot);
     if (rank === 1) {
       // Paired cutting rounds close across the previous position.
       const dist = Math.max(90, len(e.x - px, e.y - py));

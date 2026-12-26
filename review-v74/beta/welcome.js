@@ -26,7 +26,7 @@
   };
   $("share").hidden = typeof navigator.share !== "function";
   const content = () =>
-    "Starship Evolution V7.4 · Public Beta\n" + note.value.trim();
+    "Starship Evolution V8.0 · Public Beta\n" + note.value.trim();
   const missing = () => {
     if (note.value.trim()) return false;
     $("confirmCopy").textContent = "Write a note first, or go back.";
@@ -53,6 +53,4 @@
         $("confirmCopy").textContent = "Use Copy to share manually.";
     }
   };
-  window.addEventListener("resize", showIntro);
-  window.addEventListener("load", showIntro);
 })();

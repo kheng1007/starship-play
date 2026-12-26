@@ -138,16 +138,18 @@ function renderRadar() {
     } else circle(x, y, 2.1, "#ff6461", true);
   }
   drawBeacon();
-  if (boss?.hp > 0) {
+  if (boss?.hp > 0 && (!story||story.beat)) {
     const [x, y] = bearing(boss);
     circle(x, y, 4.6, "#ff3543", true);
     circle(x, y, lowMotion.matches ? 6 : 5 + ((t * 4.5) % 4), "#ff847e");
   }
+  if(!story){
   const [x, y] = bearing(gate);
   rc.lineWidth = 2.1;
   circle(x, y, 5.5, "#041b27", true);
   circle(x, y, 5, gate.lock ? "#87aab5" : "#59eeff");
   if (gate.lock) rc.fillRect(x - 2, y - 0.7, 4, 1.4);
+  }
   rc.save();
   rc.translate(64, 64);
   rc.rotate(angle);
@@ -211,7 +213,7 @@ function drawGuidance() {
     poly(c, [9, 0, -4, -8, -1, 0, -4, 8], tint, "#04111b", 1);
     c.restore();
   }
-  edge(gate, gate.lock ? "#a3b2be" : "#5ef9ff", Infinity);
+  if(!story)edge(gate, gate.lock ? "#a3b2be" : "#5ef9ff", Infinity);
   if (hunted) edge(boss, "#ff5148", Infinity);
 }
 // Cache the depth-sorted visible neighborhood, not a second simulation.

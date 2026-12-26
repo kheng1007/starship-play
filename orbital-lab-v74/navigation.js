@@ -2,8 +2,8 @@
 // sector data, travel action, clearance, loot or fictional progression.
 const waypoints = [
   {
-    x: 23,
-    y: 44,
+    x: 20,
+    y: 32,
     globe: "globe0",
     vista: "reach",
     bossArt: "boss",
@@ -11,8 +11,8 @@ const waypoints = [
     win: "conquered",
   },
   {
-    x: 61,
-    y: 29,
+    x: 52,
+    y: 24,
     globe: "globe1",
     vista: "ice",
     bossArt: "ice",
@@ -22,9 +22,9 @@ const waypoints = [
     requires: () => yardOpen(),
     goals: () => [[false, "Defeat " + zone(0).hunter],[true, "Any ship · No fee"]],
   },
-  { x: 88, y: 48 },
-  { x: 72, y: 79 },
-  { x: 42, y: 84 },
+  { x: 85, y: 46 },
+  { x: 64, y: 73 },
+  { x: 33, y: 73 },
 ];
 const glyphs = {
   back: "M19 12H5m7-7-7 7 7 7",
@@ -56,7 +56,7 @@ function stateOf(i) {
   const p = waypoints[i];
   if (!sectors[i] || !p.globe) return ["clock", "UNAVAILABLE"];
   if (!accessible(i)) return ["lock", "LOCKED"];
-  if (profile[p.win]) return ["crown", "CONQUERED"];
+  if (clearedSector(i)) return ["crown", "CONQUERED"];
   return ["open", "OPEN"];
 }
 function dial() {
@@ -177,7 +177,7 @@ function inspect(i) {
       "<strong>NO FLIGHT PATH</strong><p>This sector is not yet open.</p></div>";
     return;
   }
-  const list = profile[p.log],
+  const list = records(i),
     bosses = [...s.mini.map((m) => m.name), s.hunter];
   const loot = (type, values) =>
     currency(
@@ -208,10 +208,7 @@ function inspect(i) {
           '" aria-label="' +
           name +
           (done ? " extracted" : " unsecured") +
-          '"><img alt="" src="art/' +
-          p.bossArt +
-          (n + (p.offset || 0)) +
-          '.webp"><b>' +
+          '"><img alt="" src="' + portrait(i,n) + '"><b>' +
           name +
           "</b>" +
           (done ? glyph("check") : "") +
